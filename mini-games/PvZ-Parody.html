@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sinh Viên vs. Deadline - PvZ Parody</title>
+    <style>
+        /* Reset và thiết lập giao diện toàn màn hình */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1c2c 0%, #2a2d43 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        /* Khung chứa chính của Game */
+        #game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1024px;
+            aspect-ratio: 16 / 9;
+            background: #222;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 0 4px #ffb703;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Thanh công cụ phía trên (HUD) */
+        #hud {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(90deg, #3a2e28 0%, #524138 100%);
+            padding: 6px 12px;
+            border-bottom: 3px solid #261e1a;
+            height: 76px;
+            z-index: 10;
+            gap: 8px;
+        }
+
+        /* Bộ đếm Caffeine (Tài nguyên) */
+        .resource-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #261e1a;
+            border: 2px solid #ffb703;
+            border-radius: 12px;
+            padding: 4px 12px;
+            min-width: 85px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .resource-icon {
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        #caffeine-count {
+            font-size: 18px;
+            font-weight: 900;
+            color: #ffb703;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        /* Danh sách thẻ cây */
+        #plant-cards {
+            display: flex;
+            gap: 6px;
+            flex: 1;
+            overflow-x: auto;
+            padding: 2px;
+            scrollbar-width: none;
+        }
+        #plant-cards::-webkit-scrollbar { display: none; }
+
+        .plant-card {
+            position: relative;
+            background: linear-gradient(180deg, #f4f1de 0%, #e07a5f 100%);
+            border: 2px solid #3d405b;
+            border-radius: 10px;
+            width: 72px;
+            height: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 3px;
+            cursor: pointer;
+            transition: transform 0.1s, filter 0.1s;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .plant-card:hover:not(.disabled) {
+            transform: translateY(-2px);
+            border-color: #ffb703;
+        }
+
+        .plant-card.selected {
+            border: 3px solid #00f5d4;
+            box-shadow: 0 0 12px #00f5d4;
+            transform: scale(1.05);
+        }
+
+        .plant-card.disabled {
+            filter: grayscale(0.8) brightness(0.6);
+            cursor: not-allowed;
+        }
+
+        .card-emoji {
+            font-size: 24px;
+            line-height: 1.1;
+        }
+
+        .card-name {
+            font-size: 9px;
+            font-weight: 800;
+            color: #1d1e2c;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .card-cost {
+            background: #261e1a;
+            color: #ffb703;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 1px 6px;
+            border-radius: 6px;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Lớp phủ hồi chiêu trên thẻ */
+        .cooldown-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: rgba(0, 0, 0, 0.65);
+            pointer-events: none;
+        }
+
+        /* Công cụ phụ: Xẻng, Kỹ năng đặc biệt, Tạm dừng */
+        .tools-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tool-btn {
+            background: linear-gradient(180deg, #4a4e69 0%, #22223b 100%);
+            border: 2px solid #9a8c98;
+            border-radius: 10px;
+            color: white;
+            padding: 6px 10px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 58px;
+            transition: all 0.15s;
+        }
+
+        .tool-btn:hover {
+            transform: scale(1.05);
+            border-color: #fff;
+        }
+
+        .tool-btn.active {
+            border-color: #ff006e;
+            box-shadow: 0 0 12px #ff006e;
+            background: #590d22;
+        }
+
+        .skill-btn {
+            background: linear-gradient(180deg, #ff9f1c 0%, #e71d36 100%);
+            border-color: #ffbf69;
+        }
+        .skill-btn:disabled {
+            filter: grayscale(0.9) brightness(0.5);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Khu vực Canvas */
+        #canvas-container {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            height: calc(100% - 76px);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Thanh tiến trình Wave & Điểm số nổi */
+        #wave-bar-container {
+            position: absolute;
+            bottom: 8px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 2px solid #ffb703;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            pointer-events: none;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .progress-track {
+            width: 120px;
+            height: 10px;
+            background: #333;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        #progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #06d6a0, #ffb703, #ef476f);
+            transition: width 0.3s;
+        }
+
+        /* Các màn hình Overlay (Menu, Hướng dẫn, Tạm dừng, Game Over, Victory) */
+        .overlay-screen {
+            position: absolute;
+            inset: 0;
+            background: rgba(18, 20, 32, 0.92);
+            backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .game-title {
+            font-size: clamp(26px, 5vw, 48px);
+            font-weight: 900;
+            background: linear-gradient(to right, #ffb703, #fb8500, #ff006e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 15px rgba(255, 183, 3, 0.3);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: clamp(13px, 2vw, 17px);
+            color: #a8dadc;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #06d6a0 0%, #118ab2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 32px;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(6, 214, 160, 0.4);
+            transition: transform 0.15s, box-shadow 0.15s;
+            margin: 6px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 10px 25px rgba(6, 214, 160, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f77f00 0%, #d62828 100%);
+            box-shadow: 0 6px 20px rgba(247, 127, 0, 0.4);
+        }
+
+        /* Bảng bách khoa toàn thư (Almanac / Hướng dẫn) */
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            max-width: 850px;
+            max-height: 55vh;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 14px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            text-align: left;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .guide-item {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 8px 10px;
+            border-radius: 10px;
+            border-left: 4px solid #ffb703;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .guide-item strong {
+            color: #ffb703;
+            font-size: 13px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .highscore-badge {
+            background: rgba(255, 183, 3, 0.15);
+            border: 1px solid #ffb703;
+            color: #ffb703;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        /* Responsive cho màn hình nhỏ */
+        @media (max-width: 768px) {
+            #hud {
+                height: 64px;
+                padding: 4px 6px;
+            }
+            #canvas-container {
+                height: calc(100% - 64px);
+            }
+            .plant-card {
+                width: 60px;
+                height: 52px;
+            }
+            .card-emoji { font-size: 19px; }
+            .card-name { font-size: 8px; }
+            .tool-btn { height: 50px; padding: 4px 7px; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-wrapper">
+    <!-- Thanh HUD trên cùng -->
+    <div id="hud">
+        <div class="resource-box" title="Năng lượng Caffeine (Bấm vào ly cà phê rơi trên sân để nhặt)">
+            <span class="resource-icon">☕</span>
+            <span id="caffeine-count">150</span>
+        </div>
+
+        <!-- Danh sách thẻ cây trồng -->
+        <div id="plant-cards"></div>
+
+        <!-- Công cụ hỗ trợ -->
+        <div class="tools-box">
+            <button id="btn-shovel" class="tool-btn" title="Xẻng 'Bùng Môn': Nhổ cây để trồng cây khác (Hoàn 50% Caffeine)">
+                <span style="font-size:18px">🪓</span>
+                <span>Bùng</span>
+            </button>
+            <button id="btn-skill" class="tool-btn skill-btn" title="Tuyệt chiêu 'Cầu Cứu ChatGPT': Giật sét toàn bộ Zombie trên sân! (Hồi chiêu 35s)">
+                <span style="font-size:18px">🤖</span>
+                <span id="skill-text">GPT Sẵn Sàng</span>
+            </button>
+            <button id="btn-pause" class="tool-btn" title="Tạm dừng / Cài đặt âm thanh">
+                <span style="font-size:18px">⏸️</span>
+                <span>Menu</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Khu vực sân đấu Canvas -->
+    <div id="canvas-container">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Thanh tiến độ Wave & Điểm -->
+        <div id="wave-bar-container">
+            <span>Điểm: <strong id="score-display" style="color:#00f5d4">0</strong></span>
+            <span>|</span>
+            <span id="wave-label">Tuần 1/10</span>
+            <div class="progress-track">
+                <div id="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Màn hình Menu Chính -->
+    <div id="menu-screen" class="overlay-screen">
+        <div class="game-title">SINH VIÊN vs. DEADLINE</div>
+        <div class="subtitle">"Qua môn là một nghệ thuật, còn người qua môn là một nghệ sĩ..."</div>
+        <div class="highscore-badge">🏆 Kỷ lục GPA / Điểm cao nhất: <span id="menu-highscore">0</span></div>
+        <div>
+            <button id="btn-start" class="btn-primary">🎓 NHẬP HỌC NGAY</button>
+            <button id="btn-open-guide" class="btn-primary btn-secondary">📖 BÍ KÍP QUA MÔN</button>
+        </div>
+        <p style="margin-top:16px; font-size:12px; color:#8d99ae;">Hỗ trợ Chuột & Cảm ứng • Bật loa để nghe âm thanh Meme cực bựa!</p>
+    </div>
+
+    <!-- Màn hình Hướng dẫn / Bách khoa toàn thư -->
+    <div id="guide-screen" class="overlay-screen hidden">
+        <h2 style="color:#ffb703; margin-bottom:10px;">📖 BÍ KÍP SINH TỒN & CHI TIẾT VẬT PHẨM</h2>
+        <div class="guide-grid">
+            <div class="guide-item" style="border-left-color: #00f5d4;">
+                <strong>☕ Năng Lượng Caffeine & Thu Hoạch</strong>
+                Tài nguyên chính để triệu hồi đồng minh. Bấm/chạm vào các ly <b>Cà Phê Đen (+25☕)</b> rơi từ bầu trời hoặc do Cây Cà Phê Phin tạo ra. Đừng để Zombie vượt qua Ký Túc Xá bên trái!
+            </div>
+            <div class="guide-item">
+                <strong>☕ Cây Cà Phê Phin (Giá: 50☕ | Máu: 100)</strong>
+                <i>Chức năng:</i> Sản xuất tài nguyên.<br>
+                Thức trắng đêm cày cuốc, định kỳ mỗi ~11.5 giây sẽ rơi ra 1 ly Caffeine (+25☕). Nên trồng 1-2 cột ở hàng sau cùng ngay đầu trận.
+            </div>
+            <div class="guide-item">
+                <strong>😏 Cây Cà Khịa (Giá: 100☕ | Máu: 120)</strong>
+                <i>Chức năng:</i> Xạ thủ tầm xa cơ bản.<br>
+                Bắn chữ <i>"GÀ!", "NON!"</i> (24 sát thương / 1.5s) lên Zombie cùng hàng. Giá rẻ, hồi chiêu nhanh, rất hiệu quả ở những tuần đầu.
+            </div>
+            <div class="guide-item">
+                <strong>😳 Cây Xấu Hổ (Giá: 50☕ | Máu: 750)</strong>
+                <i>Chức năng:</i> Tường chắn phòng thủ hạng nặng.<br>
+                Sở hữu lượng máu cực trâu gấp 6 lần cây thường. Đặt ở tuyến đầu để câu giờ cho các cây bắn phía sau xả sát thương.
+            </div>
+            <div class="guide-item">
+                <strong>🥶 Cây Đá Bào Bơ (Giá: 125☕ | Máu: 120)</strong>
+                <i>Chức năng:</i> Khống chế & Làm chậm.<br>
+                Bắn tin nhắn lạnh nhạt (<i>"Ừ.", "Ok."</i>) gây 24 sát thương và làm Zombie bị đóng băng cảm xúc, giảm 50% tốc độ di chuyển trong 4 giây.
+            </div>
+            <div class="guide-item">
+                <strong>🌶️ Cây Ớt Toxic (Giá: 175☕ | Máu: 130)</strong>
+                <i>Chức năng:</i> Xạ thủ hạng nặng tốc độ cao.<br>
+                Gõ phím chửi bới liên thanh (38 sát thương / 0.85s), lượng sát thương gấp 3 lần Cây Cà Khịa. Chuyên trị Zombie giáp dày và Boss.
+            </div>
+            <div class="guide-item">
+                <strong>💣 Nấm Nổ Hũ Deadline (Giá: 150☕ | Dùng 1 lần)</strong>
+                <i>Chức năng:</i> Bom cảm tử diện rộng.<br>
+                Phát nổ ngay sau 0.6s kể từ khi đặt, gây <b>900 sát thương</b> lên toàn bộ Zombie trong phạm vi <b>3x3 ô</b> xung quanh. Cứu nguy cực đỉnh!
+            </div>
+            <div class="guide-item" style="border-left-color: #ff006e;">
+                <strong>🛠️ Công Cụ & Tuyệt Chiêu Hỗ Trợ</strong>
+                • <b>🪓 Xẻng Bùng Môn:</b> Nhổ bỏ cây đã trồng để dọn ô trống và hoàn lại <b>50% Caffeine</b>.<br>
+                • <b>🤖 Cầu Cứu ChatGPT:</b> Giật sét toàn bộ Zombie trên sân (220 dmg thường / 450 dmg Boss), hồi chiêu 35s.<br>
+                • <b>🛵 Xe Máy Bác Bảo Vệ:</b> Tuyến phòng thủ cuối cùng ở đầu mỗi hàng, tự động lao ra dọn sạch cả hàng khi Zombie chạm tới.
+            </div>
+            <div class="guide-item" style="border-left-color: #ef476f;">
+                <strong>🧟 Hồ Sơ Kẻ Địch & BOSS Cuối</strong>
+                • <b>😪 SV Ngái Ngủ:</b> Đi chậm, máu trung bình.<br>
+                • <b>📱 Nghiện TikTok:</b> Lướt cực nhanh nhưng máu giấy.<br>
+                • <b>🤓 Mọt Sách Giáp:</b> Đội chồng giáo trình làm giáp, máu trâu.<br>
+                • <b>⏰ Ác Mộng Deadline:</b> Chạy nhanh, cắn cây siêu đau.<br>
+                • <b>👨‍🏫 GS. TS. Trùm Cuối (Tuần 10):</b> Máu khủng 2600+, hạ gục để qua môn!
+            </div>
+        </div>
+        <button id="btn-close-guide" class="btn-primary">ĐÃ HIỂU, CHIẾN THÔI!</button>
+    </div>
+
+    <!-- Màn hình Tạm Dừng -->
+    <div id="pause-screen" class="overlay-screen hidden">
+        <h2 style="font-size:32px; color:#ffb703; margin-bottom:12px;">⏸️ ĐANG XIN NGHỈ GIẢI LAO</h2>
+        <p style="color:#ccc; margin-bottom:20px;">"Thầy ơi cho em đi vệ sinh 5 phút ạ..."</p>
+        <div>
+            <button id="btn-resume" class="btn-primary">▶️ TIẾP TỤC HỌC</button>
+            <button id="btn-toggle-sound" class="btn-primary btn-secondary">🔊 ÂM THANH: BẬT</button>
+            <button id="btn-restart-pause" class="btn-primary" style="background:#555;">🔄 HỌC LẠI TỪ ĐẦU</button>
+        </div>
+    </div>
+
+    <!-- Màn hình Kết thúc (Thắng / Thua) -->
+    <div id="end-screen" class="overlay-screen hidden">
+        <div id="end-emoji" style="font-size: 64px; margin-bottom: 8px;">😭</div>
+        <h2 id="end-title" class="game-title">RỚT MÔN RỒI BẠN ƠI!</h2>
+        <p id="end-quote" class="subtitle">"Chúc bạn may mắn ở học kỳ phụ với mức học phí x2!"</p>
+        <div class="highscore-badge">
+            Điểm kỳ này: <span id="final-score">0</span> | Kỷ lục: <span id="end-highscore">0</span>
+        </div>
+        <button id="btn-play-again" class="btn-primary">🔁 ĐĂNG KÝ HỌC LẠI</button>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * BỘ TỔNG HỢP ÂM THANH MEME BẰNG WEB AUDIO API (KHÔNG CẦN FILE NGOÀI)
+ * ============================================================================
+ */
+class MemeSoundEngine {
+    constructor() {
+        this.ctx = null;
+        this.enabled = true;
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    playTone(freq, type, duration, vol = 0.15, slideFreq = null) {
+        if (!this.enabled) return;
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        if (slideFreq) {
+            osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+        }
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+    }
+
+    // Tiếng "Pew" hài hước khi bắn
+    shoot() { this.playTone(520, 'triangle', 0.12, 0.1, 180); }
+    // Tiếng bắn toxic gắt hơn
+    shootToxic() { this.playTone(750, 'sawtooth', 0.14, 0.1, 220); }
+    // Tiếng bắn băng lạnh lẽo
+    shootIce() { this.playTone(900, 'sine', 0.15, 0.12, 1200); }
+    // Tiếng nhặt Caffeine "Ting!"
+    collect() {
+        this.playTone(880, 'sine', 0.1, 0.18);
+        setTimeout(() => this.playTone(1320, 'sine', 0.2, 0.18), 70);
+    }
+    // Tiếng trồng cây "Bụp!"
+    plant() { this.playTone(220, 'sine', 0.15, 0.2, 420); }
+    // Tiếng Zombie gặm nhấm
+    chomp() { this.playTone(140, 'square', 0.08, 0.08, 90); }
+    // Tiếng nổ bùng (Bom / Xe máy bảo vệ)
+    boom() {
+        this.playTone(120, 'sawtooth', 0.5, 0.3, 30);
+        this.playTone(80, 'square', 0.55, 0.25, 20);
+    }
+    // Tiếng Boss xuất hiện (Còi báo động)
+    bossAlert() {
+        this.playTone(300, 'sawtooth', 0.3, 0.2, 600);
+        setTimeout(() => this.playTone(300, 'sawtooth', 0.4, 0.2, 650), 320);
+    }
+    // Tiếng Thua (Sad trombone meme)
+    lose() {
+        const notes = [392, 370, 349, 330];
+        notes.forEach((n, i) => {
+            setTimeout(() => this.playTone(n, 'sawtooth', i === 3 ? 0.7 : 0.25, 0.2, i === 3 ? 260 : null), i * 260);
+        });
+    }
+    // Tiếng Thắng (Fanfare)
+    win() {
+        const notes = [523, 659, 784, 1046];
+        notes.forEach((n, i) => {
+            setTimeout(() => this.playTone(n, 'triangle', 0.25, 0.2), i * 140);
+        });
+    }
+}
+
+const sound = new MemeSoundEngine();
+
+/**
+ * ============================================================================
+ * CẤU HÌNH DỮ LIỆU NHÂN VẬT (CÂY & ZOMBIE)
+ * ============================================================================
+ */
+const PLANT_TYPES = {
+    coffee: {
+        id: 'coffee',
+        name: 'Cà Phê Phin',
+        emoji: '☕',
+        cost: 50,
+        cooldown: 5,
+        hp: 100,
+        color: '#6f4e37',
+        quote: 'Thức trắng đêm nay!'
+    },
+    sarcastic: {
+        id: 'sarcastic',
+        name: 'Cây Cà Khịa',
+        emoji: '😏',
+        cost: 100,
+        cooldown: 5,
+        hp: 120,
+        fireRate: 1.5,
+        color: '#52b788',
+        quote: 'Gà! Non lắm!'
+    },
+    shy: {
+        id: 'shy',
+        name: 'Cây Xấu Hổ',
+        emoji: '😳',
+        cost: 50,
+        cooldown: 12,
+        hp: 750,
+        color: '#ff8fa3',
+        quote: 'Đừng nhìn em...'
+    },
+    ice: {
+        id: 'ice',
+        name: 'Đá Bào Bơ',
+        emoji: '🥶',
+        cost: 125,
+        cooldown: 6,
+        hp: 120,
+        fireRate: 1.6,
+        color: '#48cae4',
+        quote: 'Ừ. Ok. Tùy.'
+    },
+    toxic: {
+        id: 'toxic',
+        name: 'Ớt Toxic',
+        emoji: '🌶️',
+        cost: 175,
+        cooldown: 7,
+        hp: 130,
+        fireRate: 0.85,
+        color: '#e63946',
+        quote: 'Gõ phím 200 WPM!'
+    },
+    bomb: {
+        id: 'bomb',
+        name: 'Nổ Hũ DL',
+        emoji: '💣',
+        cost: 150,
+        cooldown: 18,
+        hp: 999,
+        color: '#2b2d42',
+        quote: 'BÙM! Sập Server!'
+    }
+};
+
+const ZOMBIE_TYPES = {
+    sleepy: {
+        name: 'SV Ngái Ngủ',
+        emoji: '😪',
+        hp: 140,
+        speed: 19,
+        damage: 25,
+        score: 20,
+        shirtColor: '#457b9d',
+        barks: ['Buồn ngủ quá...', 'Điểm danh hộ tao...', '5 phút nữa thôi...']
+    },
+    tiktok: {
+        name: 'Nghiện TikTok',
+        emoji: '📱',
+        hp: 110,
+        speed: 38,
+        damage: 22,
+        score: 30,
+        shirtColor: '#ff006e',
+        barks: ['Biến hình!', 'Ét ô ét!', 'Lướt tí rồi học...']
+    },
+    nerd: {
+        name: 'Mọt Sách Giáp',
+        emoji: '🤓',
+        hp: 340,
+        speed: 17,
+        damage: 30,
+        score: 45,
+        shirtColor: '#e9c46a',
+        hasArmor: true,
+        barks: ['Giải tích 3 dễ mà!', 'Thầy ơi chưa giao BTVN!', 'Giáo trình dày 800 trang!']
+    },
+    deadline: {
+        name: 'Ác Mộng Deadline',
+        emoji: '⏰',
+        hp: 260,
+        speed: 27,
+        damage: 45,
+        score: 50,
+        shirtColor: '#d62828',
+        barks: ['23:59 HÔM NAY!', 'Mất mạng rồi!', 'Chưa lưu file Word!']
+    },
+    boss: {
+        name: 'GS. TS. TRÙM CUỐI',
+        emoji: '👨‍🏫',
+        hp: 2600,
+        speed: 12,
+        damage: 120,
+        score: 500,
+        shirtColor: '#1d1e2c',
+        isBoss: true,
+        barks: ['Cả lớp rớt 80%!', 'Đề thi mở nhưng không có trong sách!', 'Hẹn gặp lại kỳ sau!']
+    }
+};
+
+/**
+ * ============================================================================
+ * LỚP QUẢN LÝ GAME CHÍNH (GAME ENGINE)
+ * ============================================================================
+ */
+class Game {
+    constructor() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+
+        // Kích thước logic nội bộ (1000x500) giúp tính toán va chạm chuẩn xác trên mọi màn hình
+        this.logicalWidth = 1000;
+        this.logicalHeight = 500;
+
+        // Lưới sân đấu: 5 hàng (lanes) x 9 cột
+        this.rows = 5;
+        this.cols = 9;
+        this.gridOffsetX = 135; // Chừa chỗ bên trái cho Ký túc xá & Xe máy bảo vệ
+        this.gridOffsetY = 55;
+        this.cellWidth = 92;
+        this.cellHeight = 84;
+
+        // Trạng thái game
+        this.state = 'MENU'; // MENU, PLAYING, PAUSED, WIN, LOSE
+        this.caffeine = 150;
+        this.score = 0;
+        this.highScore = parseInt(localStorage.getItem('sv_vs_deadline_highscore') || '0', 10);
+
+        // Điều khiển chọn cây / xẻng / kỹ năng
+        this.selectedPlant = null;
+        this.shovelActive = false;
+        this.skillCooldown = 0;
+        this.skillMaxCooldown = 35;
+
+        // Hệ thống Wave (10 Tuần học)
+        this.currentWave = 1;
+        this.maxWaves = 10;
+        this.waveTimer = 0;
+        this.waveDuration = 22; // giây mỗi tuần
+        this.spawnTimer = 3;
+        this.bossSpawned = false;
+
+        // Các thực thể trên sân
+        this.grid = [];
+        this.plants = [];
+        this.zombies = [];
+        this.projectiles = [];
+        this.suns = []; // Các ly Cà phê rơi
+        this.particles = [];
+        this.floatingTexts = [];
+        this.lawnmowers = []; // Xe máy cúp của bác bảo vệ ở đầu mỗi lane
+
+        // Hiệu ứng rung màn hình & tia sét GPT
+        this.screenShake = 0;
+        this.lightningFlash = 0;
+        this.skyCoffeeTimer = 5;
+
+        // Vị trí chuột / cảm ứng
+        this.pointer = { x: -100, y: -100, active: false };
+
+        this.initUI();
+        this.bindEvents();
+        this.resizeCanvas();
+
+        this.lastTime = performance.now();
+        requestAnimationFrame((t) => this.loop(t));
+    }
+
+    initUI() {
+        document.getElementById('menu-highscore').textContent = this.highScore;
+        const container = document.getElementById('plant-cards');
+        container.innerHTML = '';
+
+        Object.values(PLANT_TYPES).forEach((plant) => {
+            const card = document.createElement('div');
+            card.className = 'plant-card';
+            card.id = `card-${plant.id}`;
+            card.innerHTML = `
+                <div class="card-emoji">${plant.emoji}</div>
+                <div class="card-name">${plant.name}</div>
+                <div class="card-cost">☕${plant.cost}</div>
+                <div class="cooldown-overlay" id="cd-${plant.id}"></div>
+            `;
+            card.addEventListener('click', () => this.selectPlant(plant.id));
+            container.appendChild(card);
+        });
+
+        this.cooldowns = {};
+        Object.keys(PLANT_TYPES).forEach(k => this.cooldowns[k] = 0);
+    }
+
+    bindEvents() {
+        window.addEventListener('resize', () => this.resizeCanvas());
+
+        // Nút Menu
+        document.getElementById('btn-start').addEventListener('click', () => {
+            sound.init();
+            this.startGame();
+        });
+
+        document.getElementById('btn-open-guide').addEventListener('click', () => {
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('guide-screen').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-close-guide').addEventListener('click', () => {
+            document.getElementById('guide-screen').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+        });
+
+        // Tạm dừng & Tiếp tục
+        document.getElementById('btn-pause').addEventListener('click', () => {
+            if (this.state === 'PLAYING') {
+                this.state = 'PAUSED';
+                document.getElementById('pause-screen').classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('btn-resume').addEventListener('click', () => {
+            if (this.state === 'PAUSED') {
+                this.state = 'PLAYING';
+                this.lastTime = performance.now();
+                document.getElementById('pause-screen').classList.add('hidden');
+            }
+        });
+
+        document.getElementById('btn-toggle-sound').addEventListener('click', (e) => {
+            sound.enabled = !sound.enabled;
+            e.target.textContent = sound.enabled ? '🔊 ÂM THANH: BẬT' : '🔇 ÂM THANH: TẮT';
+        });
+
+        document.getElementById('btn-restart-pause').addEventListener('click', () => {
+            document.getElementById('pause-screen').classList.add('hidden');
+            this.startGame();
+        });
+
+        document.getElementById('btn-play-again').addEventListener('click', () => {
+            document.getElementById('end-screen').classList.add('hidden');
+            this.startGame();
+        });
+
+        // Nút Xẻng & Kỹ năng đặc biệt
+        document.getElementById('btn-shovel').addEventListener('click', () => this.toggleShovel());
+        document.getElementById('btn-skill').addEventListener('click', () => this.triggerChatGPTSkill());
+
+        // Sự kiện chuột và cảm ứng trên Canvas
+        const handlePointerMove = (clientX, clientY) => {
+            const rect = this.canvas.getBoundingClientRect();
+            this.pointer.x = ((clientX - rect.left) / rect.width) * this.logicalWidth;
+            this.pointer.y = ((clientY - rect.top) / rect.height) * this.logicalHeight;
+            this.pointer.active = true;
+        };
+
+        const handlePointerDown = (clientX, clientY) => {
+            if (this.state !== 'PLAYING') return;
+            sound.init();
+            handlePointerMove(clientX, clientY);
+            this.handleCanvasClick(this.pointer.x, this.pointer.y);
+        };
+
+        this.canvas.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+        this.canvas.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));
+
+        this.canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (e.touches.length > 0) {
+                handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+
+        this.canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (e.touches.length > 0) {
+                handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+    }
+
+    resizeCanvas() {
+        const container = document.getElementById('canvas-container');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = container.clientWidth * dpr;
+        this.canvas.height = container.clientHeight * dpr;
+    }
+
+    startGame() {
+        this.state = 'PLAYING';
+        this.caffeine = 150;
+        this.score = 0;
+        this.currentWave = 1;
+        this.waveTimer = 0;
+        this.spawnTimer = 3.5;
+        this.bossSpawned = false;
+        this.selectedPlant = null;
+        this.shovelActive = false;
+        this.skillCooldown = 10; // Khởi đầu hồi 10s
+        this.skyCoffeeTimer = 4;
+
+        this.plants = [];
+        this.zombies = [];
+        this.projectiles = [];
+        this.suns = [];
+        this.particles = [];
+        this.floatingTexts = [];
+
+        // Khởi tạo lưới trống
+        this.grid = Array.from({ length: this.rows }, () => Array(this.cols).fill(null));
+
+        // Reset hồi chiêu thẻ cây
+        Object.keys(this.cooldowns).forEach(k => this.cooldowns[k] = 0);
+
+        // Khởi tạo 5 chiếc xe máy bảo vệ ở đầu mỗi hàng
+        this.lawnmowers = [];
+        for (let r = 0; r < this.rows; r++) {
+            this.lawnmowers.push({
+                row: r,
+                x: 82,
+                y: this.gridOffsetY + r * this.cellHeight + this.cellHeight / 2,
+                active: false,
+                used: false
+            });
+        }
+
+        document.getElementById('menu-screen').classList.add('hidden');
+        document.getElementById('end-screen').classList.add('hidden');
+        document.getElementById('pause-screen').classList.add('hidden');
+
+        this.addFloatingText(500, 240, 'TUẦN 1: NHẬP HỌC! HÃY ĐẶT CÀ PHÊ PHIN!', '#ffb703', 22);
+        this.updateHUD();
+        this.lastTime = performance.now();
+    }
+
+    selectPlant(plantId) {
+        if (this.state !== 'PLAYING') return;
+        const p = PLANT_TYPES[plantId];
+        if (this.caffeine < p.cost || this.cooldowns[plantId] > 0) {
+            sound.chomp();
+            return;
+        }
+        this.shovelActive = false;
+        this.selectedPlant = (this.selectedPlant === plantId) ? null : plantId;
+        this.updateHUD();
+    }
+
+    toggleShovel() {
+        if (this.state !== 'PLAYING') return;
+        this.selectedPlant = null;
+        this.shovelActive = !this.shovelActive;
+        this.updateHUD();
+    }
+
+    triggerChatGPTSkill() {
+        if (this.state !== 'PLAYING' || this.skillCooldown > 0) return;
+        this.skillCooldown = this.skillMaxCooldown;
+        this.lightningFlash = 0.8;
+        this.screenShake = 15;
+        sound.boom();
+
+        this.addFloatingText(500, 180, '⚡ CẦU CỨU CHATGPT: TRIỆU HỒI VĂN MẪU! ⚡', '#00f5d4', 24);
+
+        this.zombies.forEach(z => {
+            const dmg = z.isBoss ? 450 : 220;
+            this.damageZombie(z, dmg, true);
+            this.spawnParticles(z.x, z.y, '#00f5d4', 12);
+        });
+        this.updateHUD();
+    }
+
+    handleCanvasClick(x, y) {
+        // 1. Ưu tiên kiểm tra nhặt ly Cà phê rơi
+        for (let i = this.suns.length - 1; i >= 0; i--) {
+            const sun = this.suns[i];
+            const dist = Math.hypot(x - sun.x, y - sun.y);
+            if (dist <= 42) {
+                this.caffeine += sun.value;
+                this.score += 5;
+                sound.collect();
+                this.addFloatingText(sun.x, sun.y - 10, `+${sun.value}☕`, '#ffb703', 18);
+                this.spawnParticles(sun.x, sun.y, '#ffb703', 8);
+                this.suns.splice(i, 1);
+                this.updateHUD();
+                return;
+            }
+        }
+
+        // 2. Kiểm tra bấm vào ô trên lưới sân đấu
+        const col = Math.floor((x - this.gridOffsetX) / this.cellWidth);
+        const row = Math.floor((y - this.gridOffsetY) / this.cellHeight);
+
+        if (row >= 0 && row < this.rows && col >= 0 && col < this.cols) {
+            const existingPlant = this.grid[row][col];
+
+            // Chế độ Xẻng "Bùng môn"
+            if (this.shovelActive) {
+                if (existingPlant) {
+                    const refund = Math.floor(PLANT_TYPES[existingPlant.type].cost * 0.5);
+                    this.caffeine += refund;
+                    this.removePlant(existingPlant);
+                    sound.plant();
+                    this.addFloatingText(x, y, `Bùng môn! +${refund}☕`, '#ff8fa3', 15);
+                }
+                this.shovelActive = false;
+                this.updateHUD();
+                return;
+            }
+
+            // Chế độ trồng cây mới
+            if (this.selectedPlant && !existingPlant) {
+                const config = PLANT_TYPES[this.selectedPlant];
+                if (this.caffeine >= config.cost && this.cooldowns[this.selectedPlant] <= 0) {
+                    this.caffeine -= config.cost;
+                    this.cooldowns[this.selectedPlant] = config.cooldown;
+                    this.spawnPlant(this.selectedPlant, row, col);
+                    this.selectedPlant = null;
+                    this.updateHUD();
+                }
+            }
+        }
+    }
+
+    spawnPlant(type, row, col) {
+        const config = PLANT_TYPES[type];
+        const x = this.gridOffsetX + col * this.cellWidth + this.cellWidth / 2;
+        const y = this.gridOffsetY + row * this.cellHeight + this.cellHeight / 2;
+
+        const plant = {
+            type,
+            row,
+            col,
+            x,
+            y,
+            hp: config.hp,
+            maxHp: config.hp,
+            timer: type === 'coffee' ? 3.5 : 0.8,
+            bobOffset: Math.random() * Math.PI * 2,
+            hurtFlash: 0
+        };
+
+        this.grid[row][col] = plant;
+        this.plants.push(plant);
+        sound.plant();
+        this.spawnParticles(x, y, config.color, 10);
+        this.addFloatingText(x, y - 28, config.quote, '#ffffff', 13);
+
+        // Nếu là Bom Nổ Hũ Deadline -> kích nổ sau 0.6s
+        if (type === 'bomb') {
+            plant.fuse = 0.6;
+        }
+    }
+
+    removePlant(plant) {
+        this.grid[plant.row][plant.col] = null;
+        const idx = this.plants.indexOf(plant);
+        if (idx !== -1) this.plants.splice(idx, 1);
+    }
+
+    spawnCoffeeDrop(x, y, isSky = false) {
+        this.suns.push({
+            x,
+            y: isSky ? 20 : y,
+            targetY: isSky ? (110 + Math.random() * 320) : (y + 22),
+            value: 25,
+            life: 10,
+            vy: isSky ? 55 : -60,
+            isSky
+        });
+    }
+
+    spawnZombie(forceType = null) {
+        const row = Math.floor(Math.random() * this.rows);
+        let typeKey = forceType;
+
+        if (!typeKey) {
+            const rand = Math.random();
+            if (this.currentWave <= 2) {
+                typeKey = rand < 0.75 ? 'sleepy' : 'tiktok';
+            } else if (this.currentWave <= 5) {
+                if (rand < 0.45) typeKey = 'sleepy';
+                else if (rand < 0.75) typeKey = 'tiktok';
+                else typeKey = 'nerd';
+            } else {
+                if (rand < 0.25) typeKey = 'sleepy';
+                else if (rand < 0.5) typeKey = 'tiktok';
+                else if (rand < 0.78) typeKey = 'nerd';
+                else typeKey = 'deadline';
+            }
+        }
+
+        const cfg = ZOMBIE_TYPES[typeKey];
+        // Tăng nhẹ máu theo tuần học để cân bằng độ khó
+        const hpScale = 1 + (this.currentWave - 1) * 0.08;
+        const maxHp = Math.round(cfg.hp * hpScale);
+
+        const zombie = {
+            type: typeKey,
+            row,
+            x: this.logicalWidth + 30,
+            y: this.gridOffsetY + row * this.cellHeight + this.cellHeight / 2,
+            hp: maxHp,
+            maxHp: maxHp,
+            speed: cfg.speed,
+            damage: cfg.damage,
+            score: cfg.score,
+            isBoss: !!cfg.isBoss,
+            chillTimer: 0,
+            eatTimer: 0,
+            hurtFlash: 0,
+            walkPhase: Math.random() * Math.PI * 2,
+            barkTimer: 2 + Math.random() * 5,
+            currentBark: ''
+        };
+
+        this.zombies.push(zombie);
+
+        if (zombie.isBoss) {
+            sound.bossAlert();
+            this.screenShake = 12;
+            this.addFloatingText(500, 220, '⚠️ CẢNH BÁO: GS. TS. TRÙM CUỐI ĐÃ VÀO LỚP! ⚠️', '#ff006e', 23);
+        }
+    }
+
+    fireProjectile(plant) {
+        const wordsMap = {
+            sarcastic: ['GÀ!', 'NON!', 'CÒN XANH!', 'LƯỜI!', 'XÀM!'],
+            ice: ['Ừ.', 'OK.', 'TÙY.', 'NHẠT.', 'ĐÃ XEM'],
+            toxic: ['@#%$!', 'BÁO CÁO!', 'TRỪ ĐIỂM!', 'GẮT!', 'CAY!']
+        };
+        const list = wordsMap[plant.type] || ['PEW!'];
+        const text = list[Math.floor(Math.random() * list.length)];
+
+        if (plant.type === 'toxic') sound.shootToxic();
+        else if (plant.type === 'ice') sound.shootIce();
+        else sound.shoot();
+
+        this.projectiles.push({
+            row: plant.row,
+            x: plant.x + 25,
+            y: plant.y - 6,
+            vx: plant.type === 'toxic' ? 460 : 360,
+            damage: plant.type === 'toxic' ? 38 : 24,
+            type: plant.type,
+            text
+        });
+    }
+
+    damageZombie(zombie, amount, ignoreChill = false) {
+        zombie.hp -= amount;
+        zombie.hurtFlash = 0.12;
+        if (zombie.hp <= 0) {
+            this.score += zombie.score;
+            this.spawnParticles(zombie.x, zombie.y, '#ffbe0b', zombie.isBoss ? 35 : 12);
+            this.addFloatingText(zombie.x, zombie.y - 20, `+${zombie.score}đ`, '#06d6a0', 15);
+            const idx = this.zombies.indexOf(zombie);
+            if (idx !== -1) this.zombies.splice(idx, 1);
+
+            if (zombie.isBoss) {
+                this.triggerEndGame(true);
+            }
+        }
+    }
+
+    spawnParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 40 + Math.random() * 140;
+            this.particles.push({
+                x, y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: 0.4 + Math.random() * 0.4,
+                maxLife: 0.8,
+                color,
+                size: 3 + Math.random() * 5
+            });
+        }
+    }
+
+    addFloatingText(x, y, text, color = '#fff', size = 15) {
+        this.floatingTexts.push({
+            x, y, text, color, size,
+            life: 1.3,
+            vy: -32
+        });
+    }
+
+    updateHUD() {
+        document.getElementById('caffeine-count').textContent = this.caffeine;
+        document.getElementById('score-display').textContent = this.score;
+        document.getElementById('wave-label').textContent =
+            this.currentWave >= this.maxWaves ? 'TUẦN CUỐI (THI HẾT MÔN)' : `Tuần ${this.currentWave}/${this.maxWaves}`;
+
+        const progress = Math.min(100, ((this.currentWave - 1) / this.maxWaves) * 100 + (this.waveTimer / this.waveDuration) * (100 / this.maxWaves));
+        document.getElementById('progress-fill').style.width = `${progress}%`;
+
+        // Cập nhật trạng thái thẻ cây
+        Object.values(PLANT_TYPES).forEach(p => {
+            const card = document.getElementById(`card-${p.id}`);
+            const cdOverlay = document.getElementById(`cd-${p.id}`);
+            const cd = this.cooldowns[p.id];
+
+            card.classList.toggle('selected', this.selectedPlant === p.id);
+            card.classList.toggle('disabled', this.caffeine < p.cost || cd > 0);
+            cdOverlay.style.height = `${(cd / p.cooldown) * 100}%`;
+        });
+
+        // Cập nhật nút xẻng & kỹ năng GPT
+        document.getElementById('btn-shovel').classList.toggle('active', this.shovelActive);
+        const skillBtn = document.getElementById('btn-skill');
+        const skillText = document.getElementById('skill-text');
+        if (this.skillCooldown > 0) {
+            skillBtn.disabled = true;
+            skillText.textContent = `${Math.ceil(this.skillCooldown)}s`;
+        } else {
+            skillBtn.disabled = false;
+            skillText.textContent = 'GPT Sẵn Sàng';
+        }
+    }
+
+    triggerEndGame(isWin) {
+        this.state = isWin ? 'WIN' : 'LOSE';
+        if (this.score > this.highScore) {
+            this.highScore = this.score;
+            localStorage.setItem('sv_vs_deadline_highscore', String(this.highScore));
+        }
+
+        const screen = document.getElementById('end-screen');
+        const emoji = document.getElementById('end-emoji');
+        const title = document.getElementById('end-title');
+        const quote = document.getElementById('end-quote');
+
+        if (isWin) {
+            sound.win();
+            emoji.textContent = '🎓🎉';
+            title.textContent = 'QUA MÔN XUẤT SẮC (A+)!';
+            quote.textContent = '"Bằng tất cả nỗ lực và 100 ly cà phê, bạn đã đánh bại Giáo Sư Trùm Cuối!"';
+        } else {
+            sound.lose();
+            emoji.textContent = '😭💸';
+            title.textContent = 'RỚT MÔN RỒI BẠN ƠI!';
+            quote.textContent = '"Deadline đã tràn vào Ký Túc Xá. Hẹn gặp lại ở lớp học lại nhé!"';
+        }
+
+        document.getElementById('final-score').textContent = this.score;
+        document.getElementById('end-highscore').textContent = this.highScore;
+        document.getElementById('menu-highscore').textContent = this.highScore;
+        screen.classList.remove('hidden');
+    }
+
+    /**
+     * ========================================================================
+     * VÒNG LẶP CẬP NHẬT LOGIC (UPDATE)
+     * ========================================================================
+     */
+    update(dt) {
+        if (this.state !== 'PLAYING') return;
+
+        // Giảm hồi chiêu thẻ cây & kỹ năng
+        Object.keys(this.cooldowns).forEach(k => {
+            if (this.cooldowns[k] > 0) this.cooldowns[k] = Math.max(0, this.cooldowns[k] - dt);
+        });
+        if (this.skillCooldown > 0) this.skillCooldown = Math.max(0, this.skillCooldown - dt);
+        if (this.screenShake > 0) this.screenShake = Math.max(0, this.screenShake - dt * 30);
+        if (this.lightningFlash > 0) this.lightningFlash = Math.max(0, this.lightningFlash - dt * 2);
+
+        // Rơi Cà phê từ bầu trời định kỳ
+        this.skyCoffeeTimer -= dt;
+        if (this.skyCoffeeTimer <= 0) {
+            this.skyCoffeeTimer = 7.5;
+            const rx = this.gridOffsetX + 60 + Math.random() * (this.cols * this.cellWidth - 100);
+            this.spawnCoffeeDrop(rx, 0, true);
+        }
+
+        // Quản lý tiến độ Wave (Tuần học)
+        this.waveTimer += dt;
+        if (this.currentWave < this.maxWaves && this.waveTimer >= this.waveDuration) {
+            this.waveTimer = 0;
+            this.currentWave++;
+            this.addFloatingText(500, 140, `📅 BƯỚC SANG TUẦN ${this.currentWave}!`, '#ffb703', 20);
+            // Spawn đợt nhỏ đầu tuần mới
+            this.spawnZombie();
+            if (this.currentWave >= 4) this.spawnZombie();
+        }
+
+        // Sinh Zombie theo nhịp độ tăng dần
+        this.spawnTimer -= dt;
+        if (this.spawnTimer <= 0) {
+            if (this.currentWave === this.maxWaves && !this.bossSpawned) {
+                this.bossSpawned = true;
+                this.spawnZombie('boss');
+                this.spawnZombie('deadline');
+                this.spawnTimer = 6;
+            } else {
+                this.spawnZombie();
+                if (this.currentWave >= 6 && Math.random() < 0.45) {
+                    this.spawnZombie();
+                }
+                const baseInterval = Math.max(2.6, 7.2 - this.currentWave * 0.45);
+                this.spawnTimer = baseInterval + Math.random() * 1.5;
+            }
+        }
+
+        // Cập nhật Cây trồng
+        for (let i = this.plants.length - 1; i >= 0; i--) {
+            const p = this.plants[i];
+            p.bobOffset += dt * 4;
+            if (p.hurtFlash > 0) p.hurtFlash -= dt;
+
+            // Xử lý Bom Nổ Hũ
+            if (p.type === 'bomb') {
+                p.fuse -= dt;
+                if (p.fuse <= 0) {
+                    sound.boom();
+                    this.screenShake = 18;
+                    this.addFloatingText(p.x, p.y - 20, '💥 BÙM! SẬP SERVER! 💥', '#ff006e', 22);
+                    this.spawnParticles(p.x, p.y, '#ff5400', 30);
+
+                    // Gây sát thương vùng 3x3 ô
+                    for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
+                        const z = this.zombies[zi];
+                        if (Math.abs(z.row - p.row) <= 1 && Math.abs(z.x - p.x) <= 155) {
+                            this.damageZombie(z, 900, true);
+                        }
+                    }
+                    this.removePlant(p);
+                }
+                continue;
+            }
+
+            // Cây Cà Phê Phin tạo tài nguyên
+            if (p.type === 'coffee') {
+                p.timer -= dt;
+                if (p.timer <= 0) {
+                    p.timer = 11.5;
+                    this.spawnCoffeeDrop(p.x + (Math.random() * 20 - 10), p.y - 10, false);
+                }
+            }
+
+            // Các cây tấn công kiểm tra xem có Zombie cùng hàng phía trước không
+            if (['sarcastic', 'ice', 'toxic'].includes(p.type)) {
+                p.timer -= dt;
+                const hasTarget = this.zombies.some(z => z.row === p.row && z.x > p.x - 10 && z.x < this.logicalWidth + 20);
+                if (hasTarget && p.timer <= 0) {
+                    p.timer = PLANT_TYPES[p.type].fireRate;
+                    this.fireProjectile(p);
+                }
+            }
+        }
+
+        // Cập nhật Đạn chữ meme
+        for (let i = this.projectiles.length - 1; i >= 0; i--) {
+            const proj = this.projectiles[i];
+            proj.x += proj.vx * dt;
+
+            if (proj.x > this.logicalWidth + 40) {
+                this.projectiles.splice(i, 1);
+                continue;
+            }
+
+            // Va chạm với Zombie cùng hàng
+            for (let j = 0; j < this.zombies.length; j++) {
+                const z = this.zombies[j];
+                if (z.row === proj.row && Math.abs(z.x - proj.x) < 28) {
+                    if (proj.type === 'ice') {
+                        z.chillTimer = 4.0;
+                    }
+                    this.spawnParticles(proj.x, proj.y, proj.type === 'ice' ? '#48cae4' : '#ffb703', 5);
+                    this.damageZombie(z, proj.damage);
+                    this.projectiles.splice(i, 1);
+                    break;
+                }
+            }
+        }
+
+        // Cập nhật Zombie
+        for (let i = this.zombies.length - 1; i >= 0; i--) {
+            const z = this.zombies[i];
+            z.walkPhase += dt * 6;
+            if (z.hurtFlash > 0) z.hurtFlash -= dt;
+            if (z.chillTimer > 0) z.chillTimer -= dt;
+
+            // Thoại meme ngẫu nhiên trên đầu Zombie
+            z.barkTimer -= dt;
+            if (z.barkTimer <= 0) {
+                z.barkTimer = 6 + Math.random() * 6;
+                const barks = ZOMBIE_TYPES[z.type].barks;
+                z.currentBark = barks[Math.floor(Math.random() * barks.length)];
+                setTimeout(() => { z.currentBark = ''; }, 2400);
+            }
+
+            const speedMult = z.chillTimer > 0 ? 0.5 : 1.0;
+
+            // Kiểm tra va chạm với Cây trồng phía trước
+            const col = Math.floor((z.x - 18 - this.gridOffsetX) / this.cellWidth);
+            let blockedByPlant = null;
+            if (col >= 0 && col < this.cols) {
+                const candidate = this.grid[z.row][col];
+                if (candidate && Math.abs(z.x - candidate.x) < 42) {
+                    blockedByPlant = candidate;
+                }
+            }
+
+            if (blockedByPlant) {
+                // Đứng lại gặm cây
+                z.eatTimer += dt;
+                if (z.eatTimer >= 0.5) {
+                    z.eatTimer = 0;
+                    blockedByPlant.hp -= z.damage * 0.5;
+                    blockedByPlant.hurtFlash = 0.12;
+                    sound.chomp();
+                    if (blockedByPlant.hp <= 0) {
+                        this.removePlant(blockedByPlant);
+                    }
+                }
+            } else {
+                // Tiến về phía Ký túc xá
+                z.x -= z.speed * speedMult * dt;
+            }
+
+            // Kiểm tra chạm Xe máy bảo vệ (Lawnmower)
+            const mower = this.lawnmowers[z.row];
+            if (!mower.used && z.x <= mower.x + 25) {
+                if (!mower.active) {
+                    mower.active = true;
+                    sound.boom();
+                    this.addFloatingText(mower.x + 60, mower.y - 20, '🛵 BÁC BẢO VỆ RA TAY!', '#ffb703', 18);
+                }
+            }
+
+            // Nếu Zombie vượt qua vạch Ký túc xá -> THUA CUỘC
+            if (z.x <= 42) {
+                this.triggerEndGame(false);
+                return;
+            }
+        }
+
+        // Cập nhật Xe máy bảo vệ lao đi dọn sạch hàng
+        this.lawnmowers.forEach(m => {
+            if (m.active && !m.used) {
+                m.x += 580 * dt;
+                this.spawnParticles(m.x - 20, m.y + 10, '#adb5bd', 2);
+                for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
+                    const z = this.zombies[zi];
+                    if (z.row === m.row && Math.abs(z.x - m.x) < 45) {
+                        if (z.isBoss) {
+                            this.damageZombie(z, 600, true);
+                            m.used = true;
+                            m.active = false;
+                        } else {
+                            this.damageZombie(z, 9999, true);
+                        }
+                    }
+                }
+                if (m.x > this.logicalWidth + 60) {
+                    m.used = true;
+                    m.active = false;
+                }
+            }
+        });
+
+        // Cập nhật Ly Cà phê rơi
+        for (let i = this.suns.length - 1; i >= 0; i--) {
+            const s = this.suns[i];
+            s.life -= dt;
+            if (s.y < s.targetY) {
+                if (!s.isSky) s.vy += 260 * dt;
+                s.y += s.vy * dt;
+            }
+            if (s.life <= 0) {
+                this.suns.splice(i, 1);
+            }
+        }
+
+        // Cập nhật Hiệu ứng hạt & Chữ bay
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+            const pt = this.particles[i];
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.life -= dt;
+            if (pt.life <= 0) this.particles.splice(i, 1);
+        }
+
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+            const ft = this.floatingTexts[i];
+            ft.y += ft.vy * dt;
+            ft.life -= dt;
+            if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+        }
+
+        this.updateHUD();
+    }
+
+    /**
+     * ========================================================================
+     * VẼ ĐỒ HỌA CARTOON 2D TRÊN CANVAS (RENDER)
+     * ========================================================================
+     */
+    render() {
+        const ctx = this.ctx;
+        ctx.save();
+
+        // Scale từ kích thước logic 1000x500 sang độ phân giải thực tế của Canvas
+        const scaleX = this.canvas.width / this.logicalWidth;
+        const scaleY = this.canvas.height / this.logicalHeight;
+        ctx.scale(scaleX, scaleY);
+
+        // Hiệu ứng rung màn hình
+        if (this.screenShake > 0) {
+            const dx = (Math.random() - 0.5) * this.screenShake;
+            const dy = (Math.random() - 0.5) * this.screenShake;
+            ctx.translate(dx, dy);
+        }
+
+        // 1. Vẽ nền sân trường & Khu vực Ký túc xá bên trái
+        ctx.fillStyle = '#2b9348';
+        ctx.fillRect(0, 0, this.logicalWidth, this.logicalHeight);
+
+        // Đường vỉa hè lát gạch bên trái (Ký túc xá)
+        ctx.fillStyle = '#6c757d';
+        ctx.fillRect(0, 0, this.gridOffsetX - 6, this.logicalHeight);
+        ctx.fillStyle = '#adb5bd';
+        ctx.fillRect(this.gridOffsetX - 10, 0, 6, this.logicalHeight);
+
+        // Biển hiệu Ký Túc Xá
+        ctx.save();
+        ctx.translate(28, 250);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = '#f8f9fa';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🏠 KÝ TÚC XÁ SINH VIÊN', 0, 0);
+        ctx.restore();
+
+        // 2. Vẽ lưới cỏ 5x9 xen kẽ màu caro tươi sáng
+        for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+                const x = this.gridOffsetX + c * this.cellWidth;
+                const y = this.gridOffsetY + r * this.cellHeight;
+                ctx.fillStyle = (r + c) % 2 === 0 ? '#55a630' : '#80b918';
+                ctx.fillRect(x, y, this.cellWidth, this.cellHeight);
+            }
+        }
+
+        // Highlight ô đang trỏ chuột nếu đang chọn cây hoặc xẻng
+        if (this.pointer.active && (this.selectedPlant || this.shovelActive)) {
+            const col = Math.floor((this.pointer.x - this.gridOffsetX) / this.cellWidth);
+            const row = Math.floor((this.pointer.y - this.gridOffsetY) / this.cellHeight);
+            if (row >= 0 && row < this.rows && col >= 0 && col < this.cols) {
+                const hx = this.gridOffsetX + col * this.cellWidth;
+                const hy = this.gridOffsetY + row * this.cellHeight;
+                ctx.fillStyle = this.shovelActive ? 'rgba(255, 0, 110, 0.35)' : 'rgba(255, 255, 255, 0.32)';
+                ctx.fillRect(hx, hy, this.cellWidth, this.cellHeight);
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(hx + 2, hy + 2, this.cellWidth - 4, this.cellHeight - 4);
+            }
+        }
+
+        // 3. Vẽ Xe máy bảo vệ ở đầu mỗi hàng
+        this.lawnmowers.forEach(m => {
+            if (!m.used) {
+                ctx.font = '34px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.save();
+                ctx.translate(m.x, m.y);
+                ctx.scale(-1, 1); // Quay đầu xe sang phải
+                ctx.fillText('🛵', 0, 0);
+                ctx.restore();
+            }
+        });
+
+        // 4. Vẽ các Cây trồng (Đồng minh)
+        this.plants.forEach(p => this.drawPlant(ctx, p));
+
+        // 5. Vẽ các Zombie (Sắp xếp theo hàng để tạo chiều sâu)
+        const sortedZombies = [...this.zombies].sort((a, b) => a.row - b.row);
+        sortedZombies.forEach(z => this.drawZombie(ctx, z));
+
+        // 6. Vẽ Đạn chữ Meme
+        this.projectiles.forEach(proj => {
+            ctx.save();
+            ctx.font = '900 15px sans-serif';
+            const w = ctx.measureText(proj.text).width + 14;
+            ctx.fillStyle = proj.type === 'ice' ? '#00b4d8' : (proj.type === 'toxic' ? '#d00000' : '#ffb703');
+            ctx.beginPath();
+            ctx.roundRect(proj.x - w / 2, proj.y - 12, w, 24, 8);
+            ctx.fill();
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = proj.type === 'toxic' ? '#fff' : '#000';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(proj.text, proj.x, proj.y);
+            ctx.restore();
+        });
+
+        // 7. Vẽ các ly Cà phê rơi
+        this.suns.forEach(s => {
+            ctx.save();
+            const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.08;
+            ctx.translate(s.x, s.y);
+            ctx.scale(pulse, pulse);
+
+            // Hào quang vàng
+            ctx.fillStyle = 'rgba(255, 183, 3, 0.35)';
+            ctx.beginPath();
+            ctx.arc(0, 0, 26, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = '32px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('☕', 0, 0);
+            ctx.restore();
+        });
+
+        // 8. Vẽ Hiệu ứng hạt & Chữ nổi
+        this.particles.forEach(pt => {
+            ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+            ctx.fillStyle = pt.color;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        this.floatingTexts.forEach(ft => {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, ft.life);
+            ctx.font = `900 ${ft.size}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 3;
+            ctx.strokeText(ft.text, ft.x, ft.y);
+            ctx.fillStyle = ft.color;
+            ctx.fillText(ft.text, ft.x, ft.y);
+            ctx.restore();
+        });
+
+        // Hiệu ứng chớp sáng khi dùng tuyệt chiêu ChatGPT
+        if (this.lightningFlash > 0) {
+            ctx.fillStyle = `rgba(0, 245, 212, ${this.lightningFlash * 0.5})`;
+            ctx.fillRect(0, 0, this.logicalWidth, this.logicalHeight);
+        }
+
+        ctx.restore();
+    }
+
+    drawPlant(ctx, p) {
+        const cfg = PLANT_TYPES[p.type];
+        const bobY = Math.sin(p.bobOffset) * 3;
+        const scaleX = p.type === 'bomb' ? (1 + (0.6 - p.fuse) * 0.7) : 1;
+
+        ctx.save();
+        ctx.translate(p.x, p.y + bobY);
+        ctx.scale(scaleX, scaleX);
+
+        // Bóng đổ dưới chân
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath();
+        ctx.ellipse(0, 28 - bobY, 24, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Chậu cây cartoon
+        ctx.fillStyle = '#bc6c25';
+        ctx.beginPath();
+        ctx.moveTo(-18, 12);
+        ctx.lineTo(18, 12);
+        ctx.lineTo(14, 28);
+        ctx.lineTo(-14, 28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#283618';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Thân & biểu cảm Emoji lớn
+        ctx.font = '42px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        let emoji = cfg.emoji;
+        if (p.type === 'shy' && p.hp < p.maxHp * 0.5) emoji = '🥺'; // Sắp hết máu thì mếu
+        ctx.fillText(emoji, 0, -4);
+
+        // Thanh máu nhỏ nếu bị cắn
+        if (p.hp < p.maxHp) {
+            const pct = Math.max(0, p.hp / p.maxHp);
+            ctx.fillStyle = '#222';
+            ctx.fillRect(-20, -34, 40, 6);
+            ctx.fillStyle = pct > 0.4 ? '#06d6a0' : '#ef476f';
+            ctx.fillRect(-19, -33, 38 * pct, 4);
+        }
+
+        ctx.restore();
+    }
+
+    drawZombie(ctx, z) {
+        const cfg = ZOMBIE_TYPES[z.type];
+        const wobble = Math.sin(z.walkPhase) * 0.08;
+        const scale = z.isBoss ? 1.45 : 1.0;
+
+        ctx.save();
+        ctx.translate(z.x, z.y);
+        ctx.scale(scale, scale);
+        ctx.rotate(wobble);
+
+        // Bóng đổ
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        ctx.ellipse(0, 30, 22, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Thân áo sinh viên / giảng viên
+        ctx.fillStyle = z.chillTimer > 0 ? '#48cae4' : (z.hurtFlash > 0 ? '#fff' : cfg.shirtColor);
+        ctx.beginPath();
+        ctx.roundRect(-14, -4, 28, 30, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Đầu biểu cảm Meme
+        ctx.font = '38px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(cfg.emoji, 0, -18);
+
+        // Nếu là Mọt sách có giáp -> vẽ chồng sách trên đầu
+        if (cfg.hasArmor && z.hp > z.maxHp * 0.45) {
+            ctx.font = '22px sans-serif';
+            ctx.fillText('📚', 0, -42);
+        }
+
+        // Thanh máu Zombie
+        const pct = Math.max(0, z.hp / z.maxHp);
+        const barW = z.isBoss ? 64 : 38;
+        ctx.fillStyle = '#111';
+        ctx.fillRect(-barW / 2, -48, barW, 6);
+        ctx.fillStyle = z.isBoss ? '#ff006e' : '#ef476f';
+        ctx.fillRect(-barW / 2 + 1, -47, (barW - 2) * pct, 4);
+
+        // Bong bóng thoại meme của Zombie
+        if (z.currentBark) {
+            ctx.rotate(-wobble);
+            ctx.font = 'bold 11px sans-serif';
+            const bw = ctx.measureText(z.currentBark).width + 12;
+            ctx.fillStyle = 'rgba(255,255,255,0.92)';
+            ctx.beginPath();
+            ctx.roundRect(-bw / 2, -72, bw, 18, 6);
+            ctx.fill();
+            ctx.fillStyle = '#111';
+            ctx.fillText(z.currentBark, 0, -63);
+        }
+
+        ctx.restore();
+    }
+
+    loop(timestamp) {
+        const dt = Math.min(0.05, (timestamp - this.lastTime) / 1000);
+        this.lastTime = timestamp;
+
+        this.update(dt);
+        this.render();
+
+        requestAnimationFrame((t) => this.loop(t));
+    }
+}
+
+// Khởi chạy game khi trang tải xong
+window.addEventListener('DOMContentLoaded', () => {
+    window.game = new Game();
+});
+</script>
+</body>
+</html>
