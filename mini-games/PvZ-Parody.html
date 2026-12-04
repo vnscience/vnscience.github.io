@@ -1572,68 +1572,115 @@ class Game {
                 ctx.fillRect(hx, hy, this.cellWidth, this.cellHeight);
                 ctx.strokeStyle = '#fff';
                 ctx.lineWidth = 2;
-                ctx.strokeRect(hx + 2, hy + 2, this.cellWidth - 4, this.cellHeight - 4);
+                ctx.strokeRect(hx, hy, this.cellWidth, this.cellHeight);
             }
         }
 
-        // 3. Vẽ Xe máy bảo vệ ở đầu mỗi hàng
+        // 3. Vẽ Xe máy của bác bảo vệ ở đầu mỗi hàng
         this.lawnmowers.forEach(m => {
             if (!m.used) {
+                ctx.save();
+                ctx.translate(m.x, m.y);
                 ctx.font = '34px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.save();
-                ctx.translate(m.x, m.y);
-                ctx.scale(-1, 1); // Quay đầu xe sang phải
                 ctx.fillText('🛵', 0, 0);
                 ctx.restore();
             }
         });
 
-        // 4. Vẽ các Cây trồng (Đồng minh)
+        // 4. Vẽ Cây trồng
         this.plants.forEach(p => this.drawPlant(ctx, p));
 
-        // 5. Vẽ các Zombie (Sắp xếp theo hàng để tạo chiều sâu)
-        const sortedZombies = [...this.zombies].sort((a, b) => a.row - b.row);
+        // 5. Vẽ Zombie (sắp xếp theo trục Y để tạo chiều sâu)
+        const sortedZombies = [...this.zombies].sort((a, b) => a.y - b.y);
         sortedZombies.forEach(z => this.drawZombie(ctx, z));
 
         // 6. Vẽ Đạn chữ Meme
         this.projectiles.forEach(proj => {
             ctx.save();
-            ctx.font = '900 15px sans-serif';
-            const w = ctx.measureText(proj.text).width + 14;
-            ctx.fillStyle = proj.type === 'ice' ? '#00b4d8' : (proj.type === 'toxic' ? '#d00000' : '#ffb703');
+            ctx.translate(proj.x, proj.y);
+            ctx.font = 'bold 14px sans-serif';
+            const textW = ctx.measureText(proj.text).width + 14;
+            ctx.fillStyle = proj.type === 'ice' ? '#00b4d8' : (proj.type === 'toxic' ? '#e63946' : '#ffb703');
             ctx.beginPath();
-            ctx.roundRect(proj.x - w / 2, proj.y - 12, w, 24, 8);
+            ctx.roundRect(-textW / 2, -13, textW, 24, 12);
             ctx.fill();
-            ctx.strokeStyle = '#000';
+            ctx.strokeStyle = '#111';
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            ctx.fillStyle = proj.type === 'toxic' ? '#fff' : '#000';
+            ctx.fillStyle = proj.type === 'toxic' ? '#fff' : '#111';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(proj.text, proj.x, proj.y);
+            ctx.fillText(proj.text, 0, 0);
             ctx.restore();
         });
 
-        // 7. Vẽ các ly Cà phê rơi
+        // 7. Vẽ các ly Cà phê rơi (Mặt trời Caffeine - thiết kế nổi bật, rõ nét)
         this.suns.forEach(s => {
             ctx.save();
-            const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.08;
+            const now = performance.now();
+            const pulse = 1 + Math.sin(now * 0.008) * 0.08;
             ctx.translate(s.x, s.y);
+
+            // Hiệu ứng nhấp nháy cảnh báo khi sắp biến mất (dưới 2.5s)
+            if (s.life < 2.5) {
+                ctx.globalAlpha = 0.45 + Math.abs(Math.sin(now * 0.015)) * 0.55;
+            }
+
+            // Tia nắng mặt trời xoay tròn phía sau
+            ctx.save();
+            ctx.rotate(now * 0.0018);
+            const rays = 12;
+            for (let i = 0; i < rays; i++) {
+                ctx.rotate((Math.PI * 2) / rays);
+                ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 214, 10, 0.55)' : 'rgba(255, 133, 0, 0.35)';
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(-6, -38);
+                ctx.lineTo(6, -38);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+
             ctx.scale(pulse, pulse);
 
-            // Hào quang vàng
-            ctx.fillStyle = 'rgba(255, 183, 3, 0.35)';
+            // Vòng tròn nền tương phản cao với viền cam vàng nổi bật
+            const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, 27);
+            grad.addColorStop(0, '#fff3b0');
+            grad.addColorStop(0.65, '#ffb703');
+            grad.addColorStop(1, '#fb8500');
+
+            ctx.fillStyle = grad;
             ctx.beginPath();
             ctx.arc(0, 0, 26, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.font = '32px sans-serif';
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            // Biểu tượng ly Cà Phê sắc nét ở giữa
+            ctx.font = '28px sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('☕', 0, 0);
+            ctx.fillText('☕', 0, -2);
+
+            // Nhãn giá trị +25 ở cạnh dưới giúp người chơi dễ nhận diện
+            ctx.font = '900 11px sans-serif';
+            ctx.fillStyle = '#261e1a';
+            ctx.beginPath();
+            ctx.roundRect(-16, 13, 32, 14, 6);
+            ctx.fill();
+            ctx.strokeStyle = '#ffb703';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffd166';
+            ctx.fillText('+25', 0, 20.5);
+
             ctx.restore();
         });
 
