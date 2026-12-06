@@ -126,8 +126,24 @@
             </div>
         </div>
 
+        <!-- Bộ chuyển đổi chế độ xem chính: Khu vườn / Hành trình -->
+        <nav class="flex items-center bg-white/90 backdrop-blur-sm border border-stone-200/80 rounded-2xl p-1 shadow-xs order-3 sm:order-2 w-full sm:w-auto justify-center">
+            <button id="navGardenBtn" class="flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-sage text-white shadow-xs transition-all flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
+                </svg>
+                <span>Khu vườn</span>
+            </button>
+            <button id="navDashboardBtn" class="flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-charcoal/70 hover:text-charcoal transition-all flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                </svg>
+                <span>Hành trình</span>
+            </button>
+        </nav>
+
         <!-- Các thẻ chỉ số nhanh -->
-        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap order-2 sm:order-3">
             <!-- Chuỗi ngày liên tiếp -->
             <div class="bg-white/90 backdrop-blur-sm border border-stone-200/80 rounded-2xl px-3.5 py-2 flex items-center gap-2 shadow-xs" title="Số ngày liên tiếp tưới đủ 3 bình nước">
                 <span class="text-amber-500">
@@ -159,8 +175,8 @@
         </div>
     </header>
 
-    <!-- Nội dung chính: Chia 2 cột cân đối trên Desktop, xếp dọc mượt mà trên Mobile -->
-    <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+    <!-- CHẾ ĐỘ XEM 1: KHU VƯỜN & ĐỒNG HỒ POMODORO -->
+    <main id="gardenView" class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         
         <!-- CỘT TRÁI: Đồng hồ Pomodoro & Bộ trộn Âm thanh tập trung -->
         <section class="lg:col-span-5 flex flex-col gap-5">
@@ -352,6 +368,148 @@
         </section>
     </main>
 
+    <!-- CHẾ ĐỘ XEM 2: DASHBOARD HÀNH TRÌNH DÀI NGÀY -->
+    <section id="dashboardView" class="hidden w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex-1 flex-col gap-6">
+        
+        <!-- 1. Hàng thẻ chỉ số tổng quan (4 KPI Cards) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- Tổng thời gian tập trung -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-stone-200/70 shadow-xs">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-charcoal/55">Tổng thời gian</span>
+                    <span class="w-8 h-8 rounded-xl bg-sage-light text-sage-dark flex items-center justify-center">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </span>
+                </div>
+                <div class="font-display font-bold text-xl sm:text-2xl text-charcoal" id="dashTotalTime">0 phút</div>
+                <p class="text-[11px] text-charcoal/55 mt-1" id="dashAvgDailyTime">Trung bình 0 phút/ngày hoạt động</p>
+            </div>
+
+            <!-- Tổng phiên Pomodoro -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-stone-200/70 shadow-xs">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-charcoal/55">Phiên hoàn thành</span>
+                    <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                </div>
+                <div class="font-display font-bold text-xl sm:text-2xl text-charcoal"><span id="dashTotalPomos">0</span> phiên</div>
+                <p class="text-[11px] text-charcoal/55 mt-1">Tổng <span id="dashTotalWatered" class="font-semibold text-sky-700">0</span> bình nước đã tưới</p>
+            </div>
+
+            <!-- Chuỗi ngày & Kỷ lục -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-stone-200/70 shadow-xs">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-charcoal/55">Chuỗi đạt chuẩn</span>
+                    <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2C12 2 7 7.5 7 13C7 16.5 9.5 19.5 12 20.5C14.5 19.5 17 16.5 17 13C17 7.5 12 2 12 2Z"/></svg>
+                    </span>
+                </div>
+                <div class="font-display font-bold text-xl sm:text-2xl text-charcoal"><span id="dashCurrentStreak">0</span> ngày</div>
+                <p class="text-[11px] text-charcoal/55 mt-1">Kỷ lục dài nhất: <span id="dashBestStreak" class="font-semibold text-amber-700">0</span> ngày</p>
+            </div>
+
+            <!-- Tỷ lệ hoàn thành 3 bình/ngày -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-stone-200/70 shadow-xs">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-charcoal/55">Tỷ lệ cây tươi tốt</span>
+                    <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                    </span>
+                </div>
+                <div class="font-display font-bold text-xl sm:text-2xl text-charcoal" id="dashGoalRate">0%</div>
+                <p class="text-[11px] text-charcoal/55 mt-1"><span id="dashGoalDaysCount" class="font-semibold text-sage-dark">0</span>/<span id="dashTrackedDaysCount">0</span> ngày đạt ≥ 3 bình</p>
+            </div>
+        </div>
+
+        <!-- 2. Biểu đồ phân tích tiến độ theo Ngày / Tuần / Tháng / Năm -->
+        <div class="bg-white rounded-3xl p-5 sm:p-7 border border-stone-200/70 shadow-xs flex flex-col gap-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-display font-bold text-lg text-charcoal">Biểu đồ nhịp độ tập trung</h2>
+                    <p class="text-xs text-charcoal/60 mt-0.5" id="chartPeriodSubtitle">Thống kê phút tập trung và lượng nước tưới cây</p>
+                </div>
+
+                <!-- Bộ lọc khoảng thời gian -->
+                <div class="flex items-center gap-1 bg-cream p-1.5 rounded-2xl border border-stone-200/60 overflow-x-auto max-w-full">
+                    <button data-period="day7" class="period-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-sage shadow-xs transition whitespace-nowrap">7 ngày</button>
+                    <button data-period="day14" class="period-btn px-3 py-1.5 rounded-xl text-xs font-medium text-charcoal/65 hover:text-charcoal transition whitespace-nowrap">14 ngày</button>
+                    <button data-period="week" class="period-btn px-3 py-1.5 rounded-xl text-xs font-medium text-charcoal/65 hover:text-charcoal transition whitespace-nowrap">12 tuần</button>
+                    <button data-period="month" class="period-btn px-3 py-1.5 rounded-xl text-xs font-medium text-charcoal/65 hover:text-charcoal transition whitespace-nowrap">12 tháng</button>
+                    <button data-period="year" class="period-btn px-3 py-1.5 rounded-xl text-xs font-medium text-charcoal/65 hover:text-charcoal transition whitespace-nowrap">Theo năm</button>
+                </div>
+            </div>
+
+            <!-- Chú thích biểu đồ -->
+            <div class="flex flex-wrap items-center gap-4 text-xs text-charcoal/70">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-sm bg-sage inline-block"></span>
+                    <span>Phút tập trung (Đạt chuẩn nước)</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-sm bg-sage-soft/75 inline-block"></span>
+                    <span>Phút tập trung (Chưa đủ 3 bình)</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span>
+                    <span>Số bình nước tưới</span>
+                </div>
+            </div>
+
+            <!-- Vùng vẽ biểu đồ cột SVG/HTML linh hoạt -->
+            <div id="barChartContainer" class="w-full min-h-[230px] pt-6 pb-2 px-2 rounded-2xl bg-cream/55 border border-stone-200/50 flex items-end justify-between gap-1.5 sm:gap-3 overflow-x-auto">
+                <!-- Các cột biểu đồ được render bằng JS -->
+            </div>
+        </div>
+
+        <!-- 3. Hàng dưới: Bản đồ nhiệt 365 ngày (Heatmap) & Cột mốc tiến hóa của cây -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Bản đồ nhiệt hoạt động 365 ngày -->
+            <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/70 shadow-xs flex flex-col justify-between gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-charcoal">Bản đồ nhiệt 365 ngày</h3>
+                        <p class="text-xs text-charcoal/60">Mỗi ô đại diện cho 1 ngày chăm sóc cây trong năm qua</p>
+                    </div>
+                    <!-- Thang màu chú thích Heatmap -->
+                    <div class="flex items-center gap-1.5 text-[11px] text-charcoal/60">
+                        <span>Ít</span>
+                        <span class="w-3 h-3 rounded-xs bg-stone-200/80" title="0 bình nước"></span>
+                        <span class="w-3 h-3 rounded-xs bg-amber-300/80" title="1-2 bình (Thiếu nước)"></span>
+                        <span class="w-3 h-3 rounded-xs bg-sage-soft" title="3 bình (Đạt chuẩn)"></span>
+                        <span class="w-3 h-3 rounded-xs bg-sage-dark" title="≥ 4 bình (Tươi tốt rực rỡ)"></span>
+                        <span>Nhiều</span>
+                    </div>
+                </div>
+
+                <!-- Lưới 53 tuần x 7 ngày -->
+                <div class="w-full overflow-x-auto pb-2">
+                    <div id="heatmapGrid" class="inline-grid grid-flow-col grid-rows-7 gap-1 min-w-max">
+                        <!-- Các ô heatmap 365 ngày được tạo bằng JS -->
+                    </div>
+                </div>
+
+                <div id="heatmapHoverDetail" class="text-xs text-charcoal/70 bg-cream rounded-xl px-3.5 py-2 border border-stone-200/60 flex items-center justify-between">
+                    <span>Di chuột hoặc chạm vào từng ô để xem chi tiết ngày đó</span>
+                    <span class="font-semibold text-sage-dark" id="heatmapHoverValue">—</span>
+                </div>
+            </div>
+
+            <!-- Dòng thời gian các cột mốc tiến hóa của cây -->
+            <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/70 shadow-xs flex flex-col gap-4">
+                <div>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-charcoal">Hành trình tiến hóa của cây</h3>
+                    <p class="text-xs text-charcoal/60">Các giai đoạn phát triển từ hạt mầm đến cổ thụ nở hoa</p>
+                </div>
+
+                <div id="milestonesTimeline" class="space-y-3 relative before:content-[''] before:absolute before:left-[15px] before:top-3 before:bottom-3 before:w-0.5 before:bg-stone-200">
+                    <!-- Danh sách 4 cột mốc được render bằng JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Chân trang thông tin ngắn gọn -->
     <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-3 text-center sm:flex sm:items-center sm:justify-between text-xs text-charcoal/50">
         <p>Tiến trình được lưu tự động trên trình duyệt theo ngày thực tế.</p>
@@ -476,8 +634,20 @@
             growthPoints: 2,            // Điểm tích lũy độ lớn của cây
             isWilted: false,            // Trạng thái héo nếu hôm qua tưới < 3 bình
             streak: 0,                  // Chuỗi ngày liên tiếp tưới đủ 3 bình
+            bestStreak: 0,              // Kỷ lục chuỗi ngày liên tiếp dài nhất
             totalPomos: 0,              // Tổng số phiên Pomodoro hoàn thành
             dailyGoalMetToday: false,   // Đã đạt mốc 3 bình hôm nay chưa
+
+            // Lịch sử chi tiết từng ngày: { 'YYYY-MM-DD': { pomos, focusMinutes, watered, metGoal, wilted } }
+            dailyHistory: {},
+
+            // Ngày đạt các cột mốc tiến hóa của cây: { 1: 'YYYY-MM-DD', 2: null, 3: null, 4: null }
+            stageMilestones: {
+                1: DateUtils.getTodayKey(),
+                2: null,
+                3: null,
+                4: null
+            },
 
             // Cài đặt Pomodoro (giây)
             settings: {
@@ -496,20 +666,51 @@
                     const raw = localStorage.getItem(STORAGE_KEY);
                     if (!raw) {
                         const initial = JSON.parse(JSON.stringify(DEFAULT_STATE));
-                        initial.lastActiveDate = DateUtils.getTodayKey();
+                        const today = DateUtils.getTodayKey();
+                        initial.lastActiveDate = today;
+                        initial.stageMilestones[1] = today;
+                        initial.dailyHistory[today] = {
+                            pomos: 0,
+                            focusMinutes: 0,
+                            watered: 0,
+                            metGoal: false,
+                            wilted: false
+                        };
                         this.save(initial);
                         return initial;
                     }
                     const parsed = JSON.parse(raw);
-                    // Hợp nhất với DEFAULT_STATE để tránh thiếu trường nếu nâng cấp
+                    const today = DateUtils.getTodayKey();
+                    // Hợp nhất với DEFAULT_STATE để tương thích dữ liệu cũ
                     const state = {
                         ...DEFAULT_STATE,
                         ...parsed,
+                        dailyHistory: parsed.dailyHistory || {},
+                        stageMilestones: {
+                            ...DEFAULT_STATE.stageMilestones,
+                            ...(parsed.stageMilestones || {})
+                        },
                         settings: {
                             ...DEFAULT_STATE.settings,
                             ...(parsed.settings || {})
                         }
                     };
+                    if (typeof state.bestStreak !== 'number') {
+                        state.bestStreak = state.streak || 0;
+                    }
+                    if (!state.stageMilestones[1]) {
+                        state.stageMilestones[1] = state.lastActiveDate || today;
+                    }
+                    // Đảm bảo luôn có bản ghi cho ngày active hiện tại
+                    if (!state.dailyHistory[state.lastActiveDate]) {
+                        state.dailyHistory[state.lastActiveDate] = {
+                            pomos: 0,
+                            focusMinutes: 0,
+                            watered: state.wateredToday || 0,
+                            metGoal: (state.wateredToday || 0) >= 3,
+                            wilted: !!state.isWilted
+                        };
+                    }
                     return state;
                 } catch (err) {
                     console.error('Lỗi đọc localStorage:', err);
@@ -533,24 +734,19 @@
             constructor() {
                 this.ctx = null;
                 this.masterGain = null;
-                this.ambientGain = null;
-                this.currentAmbient = 'none';
                 this.ambientNodes = [];
                 this.synthInterval = null;
+                this.currentAmbient = 'none';
                 this.volume = 0.6;
             }
 
-            initContext() {
+            _initContext() {
                 if (!this.ctx) {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     this.ctx = new AudioCtx();
                     this.masterGain = this.ctx.createGain();
-                    this.masterGain.gain.value = this.volume;
+                    this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
                     this.masterGain.connect(this.ctx.destination);
-
-                    this.ambientGain = this.ctx.createGain();
-                    this.ambientGain.gain.value = 0.45;
-                    this.ambientGain.connect(this.masterGain);
                 }
                 if (this.ctx.state === 'suspended') {
                     this.ctx.resume();
@@ -573,680 +769,853 @@
                     try {
                         if (node.stop) node.stop();
                         if (node.disconnect) node.disconnect();
-                    } catch (e) {}
+                    } catch (_) {}
                 });
                 this.ambientNodes = [];
+                this.currentAmbient = 'none';
             }
 
             setAmbient(type) {
-                this.currentAmbient = type;
-                if (type === 'none') {
-                    this.stopAmbient();
-                    return;
-                }
-
-                this.initContext();
+                if (this.currentAmbient === type) return;
                 this.stopAmbient();
+                this.currentAmbient = type;
+                if (type === 'none') return;
+
+                this._initContext();
+                const now = this.ctx.currentTime;
 
                 if (type === 'rain') {
-                    this._startRainSound();
+                    const bufferSize = this.ctx.sampleRate * 3;
+                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    let lastOut = 0;
+                    for (let i = 0; i < bufferSize; i++) {
+                        const white = Math.random() * 2 - 1;
+                        data[i] = (lastOut + 0.04 * white) / 1.04;
+                        lastOut = data[i];
+                        data[i] *= 2.5;
+                    }
+
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = buffer;
+                    noise.loop = true;
+
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(950, now);
+
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.32, now + 0.8);
+
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.masterGain);
+                    noise.start();
+                    this.ambientNodes.push(noise, filter, gain);
                 } else if (type === 'nature') {
-                    this._startNatureStreamSound();
+                    const bufferSize = this.ctx.sampleRate * 4;
+                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    let b0 = 0, b1 = 0, b2 = 0;
+                    for (let i = 0; i < bufferSize; i++) {
+                        const white = Math.random() * 2 - 1;
+                        b0 = 0.997 * b0 + white * 0.029;
+                        b1 = 0.985 * b1 + white * 0.032;
+                        b2 = 0.950 * b2 + white * 0.048;
+                        data[i] = (b0 + b1 + b2 + white * 0.02) * 1.4;
+                    }
+
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = buffer;
+                    noise.loop = true;
+
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(420, now);
+                    filter.Q.setValueAtTime(1.4, now);
+
+                    const lfo = this.ctx.createOscillator();
+                    lfo.frequency.setValueAtTime(0.14, now);
+                    const lfoGain = this.ctx.createGain();
+                    lfoGain.gain.setValueAtTime(180, now);
+                    lfo.connect(lfoGain);
+                    lfoGain.connect(filter.frequency);
+
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.38, now + 0.8);
+
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.masterGain);
+                    noise.start();
+                    lfo.start();
+                    this.ambientNodes.push(noise, filter, lfo, lfoGain, gain);
                 } else if (type === 'synth') {
-                    this._startAmbientSynth();
+                    const chords = [
+                        [174.61, 220.00, 261.63, 329.63],
+                        [146.83, 174.61, 220.00, 261.63],
+                        [130.81, 196.00, 246.94, 293.66],
+                        [164.81, 196.00, 246.94, 293.66]
+                    ];
+                    let step = 0;
+                    const playPadChord = () => {
+                        if (!this.ctx || this.currentAmbient !== 'synth') return;
+                        const t = this.ctx.currentTime;
+                        const freqs = chords[step % chords.length];
+                        step++;
+
+                        freqs.forEach(freq => {
+                            const osc = this.ctx.createOscillator();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, t);
+
+                            const env = this.ctx.createGain();
+                            env.gain.setValueAtTime(0.0001, t);
+                            env.gain.linearRampToValueAtTime(0.055, t + 1.4);
+                            env.gain.exponentialRampToValueAtTime(0.0001, t + 4.8);
+
+                            osc.connect(env);
+                            env.connect(this.masterGain);
+                            osc.start(t);
+                            osc.stop(t + 4.9);
+                        });
+                    };
+
+                    playPadChord();
+                    this.synthInterval = setInterval(playPadChord, 4400);
                 }
             }
 
-            /**
-             * Tạo tiếng mưa rơi dịu nhẹ bằng Pink Noise + Bộ lọc thông thấp & hạt mưa lách tách
-             */
-            _startRainSound() {
-                const bufferSize = this.ctx.sampleRate * 3;
-                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                const data = buffer.getChannelData(0);
-
-                // Thuật toán Paul Kellet tạo Pink Noise ấm áp
-                let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-                for (let i = 0; i < bufferSize; i++) {
-                    const white = Math.random() * 2 - 1;
-                    b0 = 0.99886 * b0 + white * 0.0555179;
-                    b1 = 0.99332 * b1 + white * 0.0750759;
-                    b2 = 0.96900 * b2 + white * 0.1538520;
-                    b3 = 0.86650 * b3 + white * 0.3104856;
-                    b4 = 0.55000 * b4 + white * 0.5329522;
-                    b5 = -0.7616 * b5 - white * 0.0168980;
-                    data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
-                    b6 = white * 0.115926;
-                }
-
-                const noise = this.ctx.createBufferSource();
-                noise.buffer = buffer;
-                noise.loop = true;
-
-                const lowpass = this.ctx.createBiquadFilter();
-                lowpass.type = 'lowpass';
-                lowpass.frequency.value = 950;
-
-                const highpass = this.ctx.createBiquadFilter();
-                highpass.type = 'highpass';
-                highpass.frequency.value = 180;
-
-                noise.connect(lowpass);
-                lowpass.connect(highpass);
-                highpass.connect(this.ambientGain);
-                noise.start();
-
-                this.ambientNodes.push(noise, lowpass, highpass);
-            }
-
-            /**
-             * Tạo tiếng gió rừng & suối chảy bằng Brown Noise điều biến tần số LFO chậm
-             */
-            _startNatureStreamSound() {
-                const bufferSize = this.ctx.sampleRate * 4;
-                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                const data = buffer.getChannelData(0);
-
-                let lastOut = 0.0;
-                for (let i = 0; i < bufferSize; i++) {
-                    const white = Math.random() * 2 - 1;
-                    data[i] = (lastOut + (0.02 * white)) / 1.02;
-                    lastOut = data[i];
-                    data[i] *= 0.25;
-                }
-
-                const noise = this.ctx.createBufferSource();
-                noise.buffer = buffer;
-                noise.loop = true;
-
-                const bandpass = this.ctx.createBiquadFilter();
-                bandpass.type = 'bandpass';
-                bandpass.frequency.value = 420;
-                bandpass.Q.value = 1.4;
-
-                // LFO tạo sóng gió thổi nhẹ qua tán lá
-                const lfo = this.ctx.createOscillator();
-                lfo.type = 'sine';
-                lfo.frequency.value = 0.14; // Chu kỳ ~7 giây
-
-                const lfoGain = this.ctx.createGain();
-                lfoGain.gain.value = 180;
-
-                lfo.connect(lfoGain);
-                lfoGain.connect(bandpass.frequency);
-
-                noise.connect(bandpass);
-                bandpass.connect(this.ambientGain);
-
-                noise.start();
-                lfo.start();
-
-                this.ambientNodes.push(noise, bandpass, lfo, lfoGain);
-            }
-
-            /**
-             * Tạo nhạc nền Ambient Synth Pad trầm ấm chuyển hợp âm êm dịu
-             */
-            _startAmbientSynth() {
-                const chords = [
-                    [261.63, 329.63, 392.00, 493.88], // Cmaj7
-                    [220.00, 261.63, 329.63, 392.00], // Am7
-                    [174.61, 220.00, 261.63, 329.63], // Fmaj7
-                    [196.00, 246.94, 293.66, 392.00]  // G6
-                ];
-                let chordIndex = 0;
-
-                const playChord = () => {
-                    if (this.currentAmbient !== 'synth' || !this.ctx) return;
-                    const now = this.ctx.currentTime;
-                    const freqs = chords[chordIndex % chords.length];
-                    chordIndex++;
-
-                    freqs.forEach(freq => {
-                        const osc = this.ctx.createOscillator();
-                        const noteGain = this.ctx.createGain();
-                        const filter = this.ctx.createBiquadFilter();
-
-                        osc.type = 'triangle';
-                        osc.frequency.setValueAtTime(freq, now);
-
-                        filter.type = 'lowpass';
-                        filter.frequency.setValueAtTime(550, now);
-
-                        // Envelope mượt mà: Attack 1.8s, Release 3.5s
-                        noteGain.gain.setValueAtTime(0.0001, now);
-                        noteGain.gain.linearRampToValueAtTime(0.06, now + 1.8);
-                        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.8);
-
-                        osc.connect(filter);
-                        filter.connect(noteGain);
-                        noteGain.connect(this.ambientGain);
-
-                        osc.start(now);
-                        osc.stop(now + 6.0);
-                    });
-                };
-
-                playChord();
-                this.synthInterval = setInterval(playChord, 5200);
-            }
-
-            /**
-             * Tiếng tích tắc đồng hồ gỗ trầm nhẹ mỗi giây
-             */
-            playTick() {
-                this.initContext();
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(750, now);
-                osc.frequency.exponentialRampToValueAtTime(220, now + 0.035);
-
-                gain.gain.setValueAtTime(0.07, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-
-                osc.connect(gain);
-                gain.connect(this.masterGain);
-
-                osc.start(now);
-                osc.stop(now + 0.045);
-            }
-
-            /**
-             * Tiếng chuông báo hoàn thành phiên Pomodoro ngân vang
-             */
-            playCompletionBell() {
-                this.initContext();
-                const now = this.ctx.currentTime;
-                const harmonics = [523.25, 659.25, 783.99, 1046.50]; // Hợp âm Đô trưởng sáng
-
-                harmonics.forEach((freq, idx) => {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.12);
-
-                    gain.gain.setValueAtTime(0.001, now + idx * 0.12);
-                    gain.gain.linearRampToValueAtTime(0.16 / (idx * 0.4 + 1), now + idx * 0.12 + 0.03);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 2.4);
-
-                    osc.connect(gain);
-                    gain.connect(this.masterGain);
-
-                    osc.start(now + idx * 0.12);
-                    osc.stop(now + idx * 0.12 + 2.5);
-                });
-            }
-
-            /**
-             * Hiệu ứng âm thanh tưới nước róc rách vui tươi
-             */
-            playWaterSound() {
-                this.initContext();
-                const now = this.ctx.currentTime;
-                // Chuỗi 4 giọt nước bật tần số đi lên
-                const drops = [420, 560, 680, 840];
-                drops.forEach((baseFreq, i) => {
-                    const start = now + i * 0.085;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(baseFreq, start);
-                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, start + 0.09);
-
-                    gain.gain.setValueAtTime(0.001, start);
-                    gain.gain.linearRampToValueAtTime(0.14, start + 0.015);
-                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.11);
-
-                    osc.connect(gain);
-                    gain.connect(this.masterGain);
-
-                    osc.start(start);
-                    osc.stop(start + 0.12);
-                });
-            }
-
-            /**
-             * Tiếng bấm nút tối giản
-             */
             playClick() {
-                this.initContext();
-                const now = this.ctx.currentTime;
+                this._initContext();
+                const t = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(620, t);
+                osc.frequency.exponentialRampToValueAtTime(280, t + 0.045);
 
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(480, now);
-                osc.frequency.exponentialRampToValueAtTime(280, now + 0.04);
-
-                gain.gain.setValueAtTime(0.08, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+                gain.gain.setValueAtTime(0.08, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
 
                 osc.connect(gain);
                 gain.connect(this.masterGain);
+                osc.start(t);
+                osc.stop(t + 0.05);
+            }
 
-                osc.start(now);
-                osc.stop(now + 0.05);
+            playTick() {
+                this._initContext();
+                const t = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(880, t);
+
+                gain.gain.setValueAtTime(0.035, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.025);
+
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                osc.start(t);
+                osc.stop(t + 0.03);
+            }
+
+            playCompletionBell() {
+                this._initContext();
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const t = this.ctx.currentTime + idx * 0.14;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, t);
+
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.linearRampToValueAtTime(0.18, t + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, t + 1.4);
+
+                    osc.connect(gain);
+                    gain.connect(this.masterGain);
+                    osc.start(t);
+                    osc.stop(t + 1.45);
+                });
+            }
+
+            playWaterSound() {
+                this._initContext();
+                const drops = [420, 560, 490, 680, 790];
+                drops.forEach((baseFreq, idx) => {
+                    const t = this.ctx.currentTime + idx * 0.085;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(baseFreq, t);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, t + 0.11);
+
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.linearRampToValueAtTime(0.14, t + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+
+                    osc.connect(gain);
+                    gain.connect(this.masterGain);
+                    osc.start(t);
+                    osc.stop(t + 0.14);
+                });
             }
         }
 
         // ----------------------------------------------------------------------------
-        // 4. BỘ VẼ CÂY MINIMALIST VECTOR TRÊN HTML5 CANVAS (60FPS)
+        // 4. BỘ VẼ CÂY MINIMALIST VECTOR TRÊN HTML5 CANVAS
         // ----------------------------------------------------------------------------
         class PlantRenderer {
             constructor(canvas) {
                 this.canvas = canvas;
                 this.ctx = canvas.getContext('2d');
-                this.width = 0;
-                this.height = 0;
-
-                // Biến hoạt ảnh
-                this.time = 0;
-                this.waterDrops = [];       // Các giọt nước rơi khi bấm tưới
-                this.sparkles = [];         // Hạt ánh sáng / phấn hoa bay nhẹ khi cây tươi tốt
-                this.potBounce = 0;         // Độ nảy nhẹ của chậu khi được tưới
-                this.wiltLerp = 0;          // Giá trị chuyển mượt giữa tươi (0) và héo (1)
-
+                this.droplets = [];
+                this.sparkles = [];
+                this.waterPulse = 0;
                 this.resize();
                 window.addEventListener('resize', () => this.resize());
             }
 
+            static getStageInfo(growthPoints) {
+                if (growthPoints < 6) {
+                    return { level: 1, name: 'Hạt mầm', title: 'Mầm Xanh Non Nớt' };
+                } else if (growthPoints < 15) {
+                    return { level: 2, name: 'Cây non', title: 'Cây Xô Thơm Nhỏ' };
+                } else if (growthPoints < 30) {
+                    return { level: 3, name: 'Trưởng thành', title: 'Cây Xô Thơm Tán Rộng' };
+                } else {
+                    return { level: 4, name: 'Cổ thụ nở hoa', title: 'Cây Cổ Thụ Bình Yên' };
+                }
+            }
+
             resize() {
+                if (!this.canvas || !this.canvas.parentElement) return;
                 const rect = this.canvas.parentElement.getBoundingClientRect();
-                const dpr = window.devicePixelRatio || 1;
-                this.width = rect.width;
-                this.height = rect.height;
-                this.canvas.width = Math.floor(this.width * dpr);
-                this.canvas.height = Math.floor(this.height * dpr);
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                this.width = Math.max(260, rect.width);
+                this.height = Math.max(260, rect.height);
+                this.canvas.width = this.width * dpr;
+                this.canvas.height = this.height * dpr;
                 this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
 
-            /**
-             * Kích hoạt hiệu ứng giọt nước rơi xuống chậu khi người dùng tưới cây
-             */
             triggerWaterEffect() {
-                this.potBounce = 1.0;
-                const centerX = this.width * 0.5;
-                const topY = this.height * 0.25;
+                this.waterPulse = 1;
+                const cx = this.width * 0.5;
+                const topY = this.height * 0.22;
 
                 for (let i = 0; i < 16; i++) {
-                    this.waterDrops.push({
-                        x: centerX + (Math.random() - 0.5) * 90,
-                        y: topY + (Math.random() - 0.5) * 40,
+                    this.droplets.push({
+                        x: cx + (Math.random() - 0.5) * 110,
+                        y: topY - Math.random() * 45,
                         vy: 2.5 + Math.random() * 2.5,
-                        radius: 3 + Math.random() * 3,
-                        alpha: 0.95
+                        r: 3 + Math.random() * 2.5,
+                        alpha: 0.9
+                    });
+                }
+
+                for (let i = 0; i < 10; i++) {
+                    this.sparkles.push({
+                        x: cx + (Math.random() - 0.5) * 140,
+                        y: this.height * (0.35 + Math.random() * 0.35),
+                        vy: -0.6 - Math.random() * 0.8,
+                        size: 2 + Math.random() * 2.5,
+                        life: 1
                     });
                 }
             }
 
-            /**
-             * Xác định thông tin cấp độ phát triển của cây dựa trên growthPoints
-             */
-            static getStageInfo(growthPoints) {
-                if (growthPoints < 6) {
-                    return { level: 1, name: 'Hạt mầm', title: 'Mầm Xanh Non Nớt', progress: growthPoints / 6 };
-                } else if (growthPoints < 15) {
-                    return { level: 2, name: 'Cây non', title: 'Cây Xô Thơm Nhỏ', progress: (growthPoints - 6) / 9 };
-                } else if (growthPoints < 30) {
-                    return { level: 3, name: 'Cây trưởng thành', title: 'Cây Xanh Tán Rộng', progress: (growthPoints - 15) / 15 };
-                } else {
-                    return { level: 4, name: 'Cây cổ thụ nở hoa', title: 'Cổ Thụ Rực Rỡ', progress: 1 };
-                }
-            }
-
-            /**
-             * Vẽ toàn bộ khung cảnh mỗi frame
-             */
             render(state) {
-                this.time += 0.025;
                 const ctx = this.ctx;
                 const w = this.width;
                 const h = this.height;
+                if (!w || !h) return;
 
-                // Chuyển mượt trạng thái héo (0 = tươi, 1 = héo)
-                const targetWilt = state.isWilted ? 1 : 0;
-                this.wiltLerp += (targetWilt - this.wiltLerp) * 0.06;
-
-                // Giảm dần độ nảy chậu
-                if (this.potBounce > 0.001) {
-                    this.potBounce *= 0.88;
-                } else {
-                    this.potBounce = 0;
-                }
-
+                const time = performance.now() * 0.001;
                 ctx.clearRect(0, 0, w, h);
 
-                // 1. Vẽ vầng ánh sáng mặt trời tối giản ở góc trên
-                this._drawAmbientLight(ctx, w, h, state);
+                const isWilted = !!state.isWilted;
+                const wateredToday = state.wateredToday || 0;
+                const gp = state.growthPoints || 0;
+                const stage = PlantRenderer.getStageInfo(gp);
 
-                // 2. Vẽ mặt bàn / nền đất tối giản
-                const groundY = h * 0.84;
-                ctx.fillStyle = '#DFE3D8';
-                ctx.beginPath();
-                ctx.ellipse(w * 0.5, groundY + 12, Math.min(w * 0.34, 150), 14, 0, 0, Math.PI * 2);
-                ctx.fill();
+                const cx = w * 0.5;
+                const potBaseY = h * 0.84;
 
-                // Tính toán biến dạng nảy của chậu
-                const scaleX = 1 + Math.sin(this.potBounce * Math.PI) * 0.06;
-                const scaleY = 1 - Math.sin(this.potBounce * Math.PI) * 0.06;
-
-                ctx.save();
-                ctx.translate(w * 0.5, groundY);
-                ctx.scale(scaleX, scaleY);
-
-                // 3. Vẽ thân cây, cành, tán lá và hoa (mọc từ miệng chậu lên)
-                const potHeight = Math.min(h * 0.2, 82);
-                ctx.save();
-                ctx.translate(0, -potHeight + 6);
-                this._drawPlantBody(ctx, h, state);
-                ctx.restore();
-
-                // 4. Vẽ chậu gốm Minimalist Vector
-                this._drawPot(ctx, potHeight, state);
-
-                ctx.restore();
-
-                // 5. Vẽ hạt ánh sáng bay nhẹ khi cây tươi tốt (đặc biệt khi tưới đủ >= 3 bình)
-                this._updateAndDrawSparkles(ctx, w, h, state);
-
-                // 6. Vẽ giọt nước rơi khi bấm tưới
-                this._updateAndDrawWaterDrops(ctx, groundY - potHeight);
-            }
-
-            _drawAmbientLight(ctx, w, h, state) {
-                const sunX = w * 0.82;
-                const sunY = h * 0.18;
-                const pulse = Math.sin(this.time * 0.7) * 6;
-
-                const grad = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 110 + pulse);
-                if (state.isWilted) {
-                    grad.addColorStop(0, 'rgba(232, 207, 162, 0.45)');
-                    grad.addColorStop(1, 'rgba(232, 207, 162, 0)');
+                // Ánh sáng nền dịu nhẹ phía sau cây
+                const sunGrad = ctx.createRadialGradient(cx, h * 0.45, 10, cx, h * 0.45, Math.min(w, h) * 0.45);
+                if (isWilted) {
+                    sunGrad.addColorStop(0, 'rgba(218, 185, 130, 0.22)');
+                    sunGrad.addColorStop(1, 'rgba(218, 185, 130, 0)');
                 } else {
-                    grad.addColorStop(0, 'rgba(255, 246, 214, 0.75)');
-                    grad.addColorStop(1, 'rgba(255, 246, 214, 0)');
+                    sunGrad.addColorStop(0, wateredToday >= 3 ? 'rgba(136, 176, 146, 0.28)' : 'rgba(165, 198, 172, 0.20)');
+                    sunGrad.addColorStop(1, 'rgba(165, 198, 172, 0)');
                 }
-                ctx.fillStyle = grad;
+                ctx.fillStyle = sunGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                // Bóng đổ dưới đáy chậu
+                ctx.fillStyle = 'rgba(44, 53, 49, 0.08)';
                 ctx.beginPath();
-                ctx.arc(sunX, sunY, 120 + pulse, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            _drawPot(ctx, potHeight, state) {
-                const topW = 96;
-                const bottomW = 68;
-                const rimH = 16;
-
-                // Thân chậu hình thang bo góc mềm
-                ctx.fillStyle = '#9C7A6B';
-                ctx.beginPath();
-                ctx.moveTo(-topW / 2 + 4, -potHeight + rimH);
-                ctx.lineTo(topW / 2 - 4, -potHeight + rimH);
-                ctx.lineTo(bottomW / 2, 0);
-                ctx.quadraticCurveTo(0, 5, -bottomW / 2, 0);
-                ctx.closePath();
+                ctx.ellipse(cx, potBaseY + 6, 72, 11, 0, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Mảng bóng đổ bên phải thân chậu tạo chiều sâu vector
-                ctx.fillStyle = 'rgba(62, 42, 35, 0.14)';
-                ctx.beginPath();
-                ctx.moveTo(0, -potHeight + rimH);
-                ctx.lineTo(topW / 2 - 4, -potHeight + rimH);
-                ctx.lineTo(bottomW / 2, 0);
-                ctx.lineTo(0, 2);
-                ctx.closePath();
-                ctx.fill();
+                // Hệ số nhún nhẹ khi tưới nước & đung đưa theo gió
+                if (this.waterPulse > 0) {
+                    this.waterPulse = Math.max(0, this.waterPulse - 0.025);
+                }
+                const bounceScale = 1 + Math.sin(this.waterPulse * Math.PI) * 0.04;
+                const sway = isWilted
+                    ? Math.sin(time * 0.8) * 0.02 + 0.14
+                    : Math.sin(time * 1.4) * 0.045;
 
-                // Vành chậu trên cùng
-                ctx.fillStyle = '#AD8A7B';
-                this._roundRect(ctx, -topW / 2 - 4, -potHeight, topW + 8, rimH, 8);
-                ctx.fill();
+                // Vẽ thân và tán cây từ miệng chậu trở lên
+                const soilY = potBaseY - 56;
+                ctx.save();
+                ctx.translate(cx, soilY);
+                ctx.scale(bounceScale, bounceScale);
 
-                // Màu đất trong chậu (ẩm sẫm nếu đã tưới hôm nay, khô sáng nếu chưa tưới)
-                ctx.fillStyle = state.wateredToday > 0 ? '#5C4338' : '#8C7265';
-                ctx.beginPath();
-                ctx.ellipse(0, -potHeight + 2, topW / 2 - 6, 5, 0, 0, Math.PI * 2);
-                ctx.fill();
-            }
+                const stemColor = isWilted ? '#9C7E54' : '#5D4E3C';
+                const leafMain = isWilted ? '#C89D54' : '#5E8C6A';
+                const leafLight = isWilted ? '#DEC083' : '#88B092';
+                const leafDark = isWilted ? '#A67C37' : '#43694D';
 
-            _drawPlantBody(ctx, canvasHeight, state) {
-                const gp = state.growthPoints;
-                const stage = PlantRenderer.getStageInfo(gp).level;
+                const stemHeight = Math.min(h * 0.48, 70 + gp * 3.8);
+                const tipX = Math.sin(sway) * stemHeight * 0.45;
+                const tipY = -stemHeight + (isWilted ? 18 : 0);
 
-                // Chiều cao thân cây tăng mượt theo growthPoints
-                const maxTrunkH = Math.min(canvasHeight * 0.48, 210);
-                const growthRatio = Math.min(1, 0.22 + (gp / 35) * 0.78);
-                const trunkH = maxTrunkH * growthRatio;
-
-                // Góc đung đưa theo gió (khi héo thì rủ nghiêng sang một bên)
-                const windSway = Math.sin(this.time * 1.1) * (0.045 * (1 - this.wiltLerp * 0.6));
-                const wiltBend = this.wiltLerp * 0.36; // Rủ gập xuống khi héo
-                const tipX = Math.sin(windSway + wiltBend) * trunkH * 0.65;
-                const tipY = -trunkH * Math.cos(wiltBend * 0.75);
-
-                // Nội suy màu thân & màu lá giữa tươi và héo
-                const stemColor = this._lerpColor('#557B5E', '#9C824A', this.wiltLerp);
-                const leafMainColor = this._lerpColor('#5E8C6A', '#C89D54', this.wiltLerp);
-                const leafLightColor = this._lerpColor('#88B092', '#DEC07C', this.wiltLerp);
-                const leafDarkColor = this._lerpColor('#43694D', '#A37D3B', this.wiltLerp);
-
-                // Vẽ thân chính bằng đường cong Bezier mượt mà
-                const trunkThickness = Math.min(14, 5 + gp * 0.25);
+                // Thân chính cong mềm mại
                 ctx.strokeStyle = stemColor;
-                ctx.lineWidth = trunkThickness;
+                ctx.lineWidth = Math.min(12, 4 + stage.level * 1.8);
                 ctx.lineCap = 'round';
                 ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.quadraticCurveTo(tipX * 0.25, -trunkH * 0.5, tipX, tipY);
+                ctx.moveTo(0, 4);
+                ctx.quadraticCurveTo(tipX * 0.35, -stemHeight * 0.5, tipX, tipY);
                 ctx.stroke();
 
-                // Nếu từ giai đoạn 2 trở lên, vẽ thêm cành phụ hai bên
-                if (stage >= 2) {
-                    const leftBranchStart = { x: tipX * 0.28, y: tipY * 0.48 };
-                    const leftDroop = this.wiltLerp * 22;
-                    const leftEnd = {
-                        x: leftBranchStart.x - (28 + stage * 8) + Math.sin(this.time * 1.3) * 3,
-                        y: leftBranchStart.y - (22 + stage * 5) + leftDroop
-                    };
+                // Vẽ các cặp lá dọc thân cây
+                const leafPairs = Math.min(5, stage.level + 1);
+                for (let i = 1; i <= leafPairs; i++) {
+                    const t = i / (leafPairs + 0.5);
+                    const bx = tipX * t * t;
+                    const by = tipY * t;
+                    const leafSize = (18 + stage.level * 6) * (1.15 - t * 0.35);
+                    const droop = isWilted ? 0.55 : -0.25;
 
-                    ctx.lineWidth = trunkThickness * 0.62;
-                    ctx.beginPath();
-                    ctx.moveTo(leftBranchStart.x, leftBranchStart.y);
-                    ctx.quadraticCurveTo(leftBranchStart.x - 14, leftBranchStart.y - 12, leftEnd.x, leftEnd.y);
-                    ctx.stroke();
-
-                    // Cụm lá cành trái
-                    this._drawLeafCluster(ctx, leftEnd.x, leftEnd.y, 0.78 + stage * 0.08, leafDarkColor, leafMainColor, leafLightColor, -0.5 + this.wiltLerp * 0.6);
+                    this._drawLeaf(ctx, bx, by, -0.75 + droop + sway, leafSize, i % 2 === 0 ? leafMain : leafLight);
+                    this._drawLeaf(ctx, bx, by, 0.75 - droop + sway, leafSize, i % 2 === 0 ? leafLight : leafMain);
                 }
 
-                if (stage >= 3) {
-                    const rightBranchStart = { x: tipX * 0.42, y: tipY * 0.65 };
-                    const rightDroop = this.wiltLerp * 24;
-                    const rightEnd = {
-                        x: rightBranchStart.x + (32 + stage * 8) + Math.sin(this.time * 1.2 + 1) * 3,
-                        y: rightBranchStart.y - (24 + stage * 5) + rightDroop
-                    };
-
-                    ctx.lineWidth = trunkThickness * 0.58;
+                // Tán lá tròn Minimalist Vector cho cấp 2 trở lên
+                if (stage.level >= 2) {
+                    const canopyR = 32 + stage.level * 12;
+                    ctx.fillStyle = leafDark;
                     ctx.beginPath();
-                    ctx.moveTo(rightBranchStart.x, rightBranchStart.y);
-                    ctx.quadraticCurveTo(rightBranchStart.x + 15, rightBranchStart.y - 14, rightEnd.x, rightEnd.y);
-                    ctx.stroke();
-
-                    // Cụm lá cành phải
-                    this._drawLeafCluster(ctx, rightEnd.x, rightEnd.y, 0.85 + stage * 0.08, leafDarkColor, leafMainColor, leafLightColor, 0.5 + this.wiltLerp * 0.6);
-                }
-
-                // Vẽ tán lá đỉnh ngọn chính
-                const crownScale = 0.75 + Math.min(0.65, gp * 0.02);
-                this._drawLeafCluster(ctx, tipX, tipY, crownScale, leafDarkColor, leafMainColor, leafLightColor, windSway + this.wiltLerp * 0.5);
-
-                // Vẽ hoa nở rộ khi cây tươi tốt (không héo) và đã tưới đủ 3 bình hôm nay hoặc đạt cấp 4
-                if (!state.isWilted && (state.wateredToday >= 3 || stage >= 4)) {
-                    const flowerBloom = state.wateredToday >= 3 ? 1 : 0.75;
-                    this._drawFlower(ctx, tipX - 14 * crownScale, tipY - 12 * crownScale, 7 * flowerBloom);
-                    this._drawFlower(ctx, tipX + 16 * crownScale, tipY - 4 * crownScale, 6 * flowerBloom);
-                    if (stage >= 3) {
-                        this._drawFlower(ctx, tipX + 2 * crownScale, tipY - 24 * crownScale, 8 * flowerBloom);
-                    }
-                }
-            }
-
-            /**
-             * Vẽ cụm tán lá Minimalist Vector nhiều lớp chồng lên nhau
-             */
-            _drawLeafCluster(ctx, x, y, scale, darkCol, mainCol, lightCol, angle) {
-                ctx.save();
-                ctx.translate(x, y);
-                ctx.rotate(angle);
-                ctx.scale(scale, scale);
-
-                // Lá nền tối tạo chiều sâu
-                ctx.fillStyle = darkCol;
-                this._drawSingleLeafShape(ctx, -16, 4, 24, 15, -0.65);
-                this._drawSingleLeafShape(ctx, 16, 4, 24, 15, 0.65);
-
-                // Tán lá chính giữa
-                ctx.fillStyle = mainCol;
-                this._drawSingleLeafShape(ctx, 0, -10, 28, 18, 0);
-                this._drawSingleLeafShape(ctx, -12, -2, 22, 14, -0.4);
-                this._drawSingleLeafShape(ctx, 12, -2, 22, 14, 0.4);
-
-                // Điểm sáng trên tán lá
-                ctx.fillStyle = lightCol;
-                this._drawSingleLeafShape(ctx, -3, -12, 16, 10, -0.15);
-
-                ctx.restore();
-            }
-
-            _drawSingleLeafShape(ctx, offsetX, offsetY, rx, ry, rot) {
-                ctx.save();
-                ctx.translate(offsetX, offsetY);
-                ctx.rotate(rot);
-                ctx.beginPath();
-                ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            }
-
-            _drawFlower(ctx, x, y, radius) {
-                ctx.save();
-                ctx.translate(x, y);
-                const pulse = 1 + Math.sin(this.time * 2) * 0.06;
-                ctx.scale(pulse, pulse);
-
-                // 5 cánh hoa trắng kem
-                ctx.fillStyle = '#FFFDF9';
-                for (let i = 0; i < 5; i++) {
-                    const a = (i * Math.PI * 2) / 5;
-                    ctx.beginPath();
-                    ctx.arc(Math.cos(a) * radius * 0.65, Math.sin(a) * radius * 0.65, radius * 0.55, 0, Math.PI * 2);
+                    ctx.arc(tipX - canopyR * 0.42, tipY + 6, canopyR * 0.72, 0, Math.PI * 2);
+                    ctx.arc(tipX + canopyR * 0.42, tipY + 6, canopyR * 0.72, 0, Math.PI * 2);
                     ctx.fill();
-                }
-                // Nhụy hoa vàng ấm
-                ctx.fillStyle = '#F2B84B';
-                ctx.beginPath();
-                ctx.arc(0, 0, radius * 0.45, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            }
 
-            _updateAndDrawWaterDrops(ctx, targetY) {
-                for (let i = this.waterDrops.length - 1; i >= 0; i--) {
-                    const drop = this.waterDrops[i];
-                    drop.y += drop.vy;
-                    drop.vy += 0.22; // Trọng lực
-
-                    if (drop.y >= targetY) {
-                        drop.alpha -= 0.12;
-                    }
-
-                    if (drop.alpha <= 0) {
-                        this.waterDrops.splice(i, 1);
-                        continue;
-                    }
-
-                    ctx.save();
-                    ctx.fillStyle = `rgba(56, 189, 248, ${drop.alpha})`;
+                    ctx.fillStyle = leafMain;
                     ctx.beginPath();
-                    ctx.moveTo(drop.x, drop.y - drop.radius * 1.4);
-                    ctx.quadraticCurveTo(drop.x + drop.radius, drop.y, drop.x, drop.y + drop.radius);
-                    ctx.quadraticCurveTo(drop.x - drop.radius, drop.y, drop.x, drop.y - drop.radius * 1.4);
+                    ctx.arc(tipX, tipY - 6, canopyR * 0.88, 0, Math.PI * 2);
                     ctx.fill();
-                    ctx.restore();
-                }
-            }
 
-            _updateAndDrawSparkles(ctx, w, h, state) {
-                // Chỉ sinh hạt ánh sáng khi cây tươi tốt
-                if (!state.isWilted && this.sparkles.length < 14 && Math.random() < 0.06) {
-                    this.sparkles.push({
-                        x: w * 0.5 + (Math.random() - 0.5) * 180,
-                        y: h * 0.65 - Math.random() * 140,
-                        vy: -0.3 - Math.random() * 0.4,
-                        vx: (Math.random() - 0.5) * 0.3,
-                        size: 1.8 + Math.random() * 2.2,
-                        life: 1.0
-                    });
+                    ctx.fillStyle = leafLight;
+                    ctx.beginPath();
+                    ctx.arc(tipX - canopyR * 0.18, tipY - canopyR * 0.25, canopyR * 0.46, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // Lá mầm trên đỉnh cho cấp 1
+                    this._drawLeaf(ctx, tipX, tipY, -0.55 + (isWilted ? 0.45 : 0) + sway, 24, leafMain);
+                    this._drawLeaf(ctx, tipX, tipY, 0.55 - (isWilted ? 0.45 : 0) + sway, 24, leafLight);
                 }
 
+                // Nở hoa khi tưới đủ >= 3 bình trong ngày hoặc đạt cấp 4 (và không bị héo)
+                if (!isWilted && (wateredToday >= 3 || stage.level >= 4)) {
+                    const flowerCount = stage.level >= 4 ? 5 : 3;
+                    for (let f = 0; f < flowerCount; f++) {
+                        const angle = (f / flowerCount) * Math.PI * 2 + time * 0.2;
+                        const dist = stage.level >= 2 ? 24 + (f % 2) * 14 : 10;
+                        const fx = tipX + Math.cos(angle) * dist;
+                        const fy = tipY - 4 + Math.sin(angle) * dist * 0.75;
+                        this._drawFlower(ctx, fx, fy, 6.5);
+                    }
+                }
+
+                ctx.restore();
+
+                // Vẽ chậu gốm tối giản
+                this._drawPot(ctx, cx, potBaseY);
+
+                // Cập nhật & vẽ hạt lấp lánh
                 for (let i = this.sparkles.length - 1; i >= 0; i--) {
                     const sp = this.sparkles[i];
-                    sp.x += sp.vx;
                     sp.y += sp.vy;
-                    sp.life -= 0.008;
-
+                    sp.life -= 0.018;
                     if (sp.life <= 0) {
                         this.sparkles.splice(i, 1);
                         continue;
                     }
-
-                    ctx.fillStyle = `rgba(136, 176, 146, ${sp.life * 0.65})`;
+                    ctx.fillStyle = `rgba(255, 245, 200, ${sp.life})`;
                     ctx.beginPath();
                     ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
                     ctx.fill();
                 }
+
+                // Cập nhật & vẽ giọt nước rơi
+                for (let i = this.droplets.length - 1; i >= 0; i--) {
+                    const d = this.droplets[i];
+                    d.y += d.vy;
+                    d.vy += 0.14;
+                    if (d.y >= soilY + 4) {
+                        this.droplets.splice(i, 1);
+                        continue;
+                    }
+                    ctx.fillStyle = `rgba(14, 165, 233, ${d.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                    ctx.moveTo(d.x - d.r, d.y);
+                    ctx.lineTo(d.x, d.y - d.r * 2.1);
+                    ctx.lineTo(d.x + d.r, d.y);
+                    ctx.fill();
+                }
             }
 
-            _roundRect(ctx, x, y, w, h, r) {
+            _drawLeaf(ctx, x, y, angle, size, color) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                ctx.fillStyle = color;
                 ctx.beginPath();
-                ctx.moveTo(x + r, y);
-                ctx.lineTo(x + w - r, y);
-                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-                ctx.lineTo(x + w, y + h - r);
-                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-                ctx.lineTo(x + r, y + h);
-                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-                ctx.lineTo(x, y + r);
-                ctx.quadraticCurveTo(x, y, x + r, y);
-                ctx.closePath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(size * 0.5, -size * 0.45, size, 0);
+                ctx.quadraticCurveTo(size * 0.5, size * 0.45, 0, 0);
+                ctx.fill();
+                ctx.restore();
             }
 
-            _lerpColor(hexA, hexB, t) {
-                const a = parseInt(hexA.slice(1), 16);
-                const b = parseInt(hexB.slice(1), 16);
-                const rA = (a >> 16) & 255, gA = (a >> 8) & 255, bA = a & 255;
-                const rB = (b >> 16) & 255, gB = (b >> 8) & 255, bB = b & 255;
-                const r = Math.round(rA + (rB - rA) * t);
-                const g = Math.round(gA + (gB - gA) * t);
-                const bl = Math.round(bA + (bB - bA) * t);
-                return `rgb(${r}, ${g}, ${bl})`;
+            _drawFlower(ctx, x, y, r) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.fillStyle = '#FFFDF9';
+                for (let p = 0; p < 5; p++) {
+                    const a = (p / 5) * Math.PI * 2;
+                    ctx.beginPath();
+                    ctx.arc(Math.cos(a) * r * 0.65, Math.sin(a) * r * 0.65, r * 0.52, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = '#F4B942';
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            _drawPot(ctx, cx, baseY) {
+                const topY = baseY - 58;
+                const topW = 96;
+                const botW = 68;
+
+                // Thân chậu
+                ctx.fillStyle = '#C68B6B';
+                ctx.beginPath();
+                ctx.moveTo(cx - topW * 0.5, topY + 12);
+                ctx.lineTo(cx + topW * 0.5, topY + 12);
+                ctx.lineTo(cx + botW * 0.5, baseY);
+                ctx.quadraticCurveTo(cx, baseY + 5, cx - botW * 0.5, baseY);
+                ctx.closePath();
+                ctx.fill();
+
+                // Vành chậu
+                ctx.fillStyle = '#D69E7E';
+                ctx.beginPath();
+                ctx.roundRect(cx - topW * 0.56, topY, topW * 1.12, 15, 7);
+                ctx.fill();
+
+                // Đĩa hứng nước dưới đáy
+                ctx.fillStyle = '#B07657';
+                ctx.beginPath();
+                ctx.roundRect(cx - botW * 0.62, baseY + 1, botW * 1.24, 7, 3.5);
+                ctx.fill();
             }
         }
 
         // ----------------------------------------------------------------------------
-        // 5. BỘ ĐIỀU KHIỂN CHÍNH (APP CONTROLLER)
+        // 5. BỘ PHÂN TÍCH & HIỂN THỊ DASHBOARD HÀNH TRÌNH (JOURNEY DASHBOARD)
+        // ----------------------------------------------------------------------------
+        class JourneyDashboard {
+            constructor(app) {
+                this.app = app;
+                this.selectedPeriod = 'day7'; // 'day7' | 'day14' | 'week' | 'month' | 'year'
+            }
+
+            setPeriod(period) {
+                this.selectedPeriod = period;
+                document.querySelectorAll('.period-btn').forEach(btn => {
+                    if (btn.dataset.period === period) {
+                        btn.className = 'period-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-sage shadow-xs transition whitespace-nowrap';
+                    } else {
+                        btn.className = 'period-btn px-3 py-1.5 rounded-xl text-xs font-medium text-charcoal/65 hover:text-charcoal transition whitespace-nowrap';
+                    }
+                });
+                this.renderChart();
+            }
+
+            renderAll() {
+                this.renderSummaryCards();
+                this.renderChart();
+                this.renderHeatmap();
+                this.renderMilestones();
+            }
+
+            _formatMinutesHuman(totalMins) {
+                if (totalMins < 60) return `${totalMins} phút`;
+                const hrs = Math.floor(totalMins / 60);
+                const mins = totalMins % 60;
+                return mins > 0 ? `${hrs} giờ ${mins}p` : `${hrs} giờ`;
+            }
+
+            _parseDateKey(key) {
+                const [y, m, d] = key.split('-').map(Number);
+                return new Date(y, m - 1, d);
+            }
+
+            _toDateKey(dateObj) {
+                const y = dateObj.getFullYear();
+                const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const d = String(dateObj.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            renderSummaryCards() {
+                const history = this.app.state.dailyHistory || {};
+                const entries = Object.values(history);
+
+                let totalMinutes = 0;
+                let totalWatered = 0;
+                let goalDays = 0;
+                let activeDays = 0;
+
+                entries.forEach(item => {
+                    totalMinutes += item.focusMinutes || 0;
+                    totalWatered += item.watered || 0;
+                    if ((item.watered || 0) >= 3 || item.metGoal) goalDays++;
+                    if ((item.pomos || 0) > 0 || (item.watered || 0) > 0) activeDays++;
+                });
+
+                const trackedDays = Math.max(1, entries.length);
+                const avgMins = activeDays > 0 ? Math.round(totalMinutes / activeDays) : 0;
+                const goalRate = Math.round((goalDays / trackedDays) * 100);
+
+                document.getElementById('dashTotalTime').textContent = this._formatMinutesHuman(totalMinutes);
+                document.getElementById('dashAvgDailyTime').textContent = `Trung bình ${avgMins} phút/ngày hoạt động`;
+                document.getElementById('dashTotalPomos').textContent = this.app.state.totalPomos;
+                document.getElementById('dashTotalWatered').textContent = totalWatered;
+                document.getElementById('dashCurrentStreak').textContent = this.app.state.streak;
+                document.getElementById('dashBestStreak').textContent = Math.max(this.app.state.bestStreak || 0, this.app.state.streak);
+                document.getElementById('dashGoalRate').textContent = `${goalRate}%`;
+                document.getElementById('dashGoalDaysCount').textContent = goalDays;
+                document.getElementById('dashTrackedDaysCount').textContent = trackedDays;
+            }
+
+            /**
+             * Xây dựng dữ liệu cột cho từng bộ lọc Ngày / Tuần / Tháng / Năm
+             */
+            _buildChartBuckets() {
+                const history = this.app.state.dailyHistory || {};
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                if (this.selectedPeriod === 'day7' || this.selectedPeriod === 'day14') {
+                    const count = this.selectedPeriod === 'day7' ? 7 : 14;
+                    const buckets = [];
+                    for (let i = count - 1; i >= 0; i--) {
+                        const d = new Date(today);
+                        d.setDate(today.getDate() - i);
+                        const key = this._toDateKey(d);
+                        const rec = history[key] || { focusMinutes: 0, watered: 0, pomos: 0 };
+                        const label = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+                        buckets.push({
+                            label,
+                            tooltipTitle: `Ngày ${label}/${d.getFullYear()}`,
+                            minutes: rec.focusMinutes || 0,
+                            watered: rec.watered || 0,
+                            pomos: rec.pomos || 0,
+                            metGoal: (rec.watered || 0) >= 3
+                        });
+                    }
+                    return buckets;
+                }
+
+                if (this.selectedPeriod === 'week') {
+                    // 12 tuần gần nhất (mỗi tuần tính từ Thứ 2 đến Chủ Nhật)
+                    const buckets = [];
+                    const dayOfWeek = today.getDay() === 0 ? 7 : today.getDay();
+                    const currentMonday = new Date(today);
+                    currentMonday.setDate(today.getDate() - (dayOfWeek - 1));
+
+                    for (let w = 11; w >= 0; w--) {
+                        const startOfWeek = new Date(currentMonday);
+                        startOfWeek.setDate(currentMonday.getDate() - w * 7);
+                        let sumMins = 0, sumWater = 0, sumPomos = 0, goalDays = 0;
+
+                        for (let dOffset = 0; dOffset < 7; dOffset++) {
+                            const cur = new Date(startOfWeek);
+                            cur.setDate(startOfWeek.getDate() + dOffset);
+                            const rec = history[this._toDateKey(cur)];
+                            if (rec) {
+                                sumMins += rec.focusMinutes || 0;
+                                sumWater += rec.watered || 0;
+                                sumPomos += rec.pomos || 0;
+                                if ((rec.watered || 0) >= 3) goalDays++;
+                            }
+                        }
+                        const label = `${String(startOfWeek.getDate()).padStart(2, '0')}/${String(startOfWeek.getMonth() + 1).padStart(2, '0')}`;
+                        buckets.push({
+                            label,
+                            tooltipTitle: `Tuần từ ${label}`,
+                            minutes: sumMins,
+                            watered: sumWater,
+                            pomos: sumPomos,
+                            metGoal: goalDays >= 4
+                        });
+                    }
+                    return buckets;
+                }
+
+                if (this.selectedPeriod === 'month') {
+                    // 12 tháng trong năm hiện tại
+                    const year = today.getFullYear();
+                    const buckets = [];
+                    for (let m = 0; m < 12; m++) {
+                        const prefix = `${year}-${String(m + 1).padStart(2, '0')}-`;
+                        let sumMins = 0, sumWater = 0, sumPomos = 0, goalDays = 0;
+
+                        Object.keys(history).forEach(k => {
+                            if (k.startsWith(prefix)) {
+                                const rec = history[k];
+                                sumMins += rec.focusMinutes || 0;
+                                sumWater += rec.watered || 0;
+                                sumPomos += rec.pomos || 0;
+                                if ((rec.watered || 0) >= 3) goalDays++;
+                            }
+                        });
+
+                        buckets.push({
+                            label: `T${m + 1}`,
+                            tooltipTitle: `Tháng ${m + 1}/${year}`,
+                            minutes: sumMins,
+                            watered: sumWater,
+                            pomos: sumPomos,
+                            metGoal: goalDays >= 10
+                        });
+                    }
+                    return buckets;
+                }
+
+                // 'year': Tổng hợp theo từng năm có dữ liệu (tối thiểu hiển thị 3 năm gần nhất)
+                const currentYear = today.getFullYear();
+                const yearSet = new Set([currentYear - 2, currentYear - 1, currentYear]);
+                Object.keys(history).forEach(k => {
+                    const y = Number(k.split('-')[0]);
+                    if (!isNaN(y)) yearSet.add(y);
+                });
+                const sortedYears = Array.from(yearSet).sort((a, b) => a - b);
+
+                return sortedYears.map(y => {
+                    const prefix = `${y}-`;
+                    let sumMins = 0, sumWater = 0, sumPomos = 0, goalDays = 0;
+                    Object.keys(history).forEach(k => {
+                        if (k.startsWith(prefix)) {
+                            const rec = history[k];
+                            sumMins += rec.focusMinutes || 0;
+                            sumWater += rec.watered || 0;
+                            sumPomos += rec.pomos || 0;
+                            if ((rec.watered || 0) >= 3) goalDays++;
+                        }
+                    });
+                    return {
+                        label: `${y}`,
+                        tooltipTitle: `Năm ${y}`,
+                        minutes: sumMins,
+                        watered: sumWater,
+                        pomos: sumPomos,
+                        metGoal: goalDays >= 30
+                    };
+                });
+            }
+
+            renderChart() {
+                const container = document.getElementById('barChartContainer');
+                const buckets = this._buildChartBuckets();
+                const maxMins = Math.max(25, ...buckets.map(b => b.minutes));
+
+                const subtitleMap = {
+                    day7: 'Chi tiết 7 ngày gần nhất — giữ cột xanh đậm mỗi ngày với ≥ 3 bình nước',
+                    day14: 'Nhịp độ 14 ngày gần nhất giúp theo dõi sự ổn định thói quen',
+                    week: 'Tổng hợp theo từng tuần trong 12 tuần qua',
+                    month: `Tổng hợp 12 tháng trong năm ${new Date().getFullYear()}`,
+                    year: 'Hành trình tích lũy dài hạn qua từng năm'
+                };
+                document.getElementById('chartPeriodSubtitle').textContent = subtitleMap[this.selectedPeriod] || '';
+
+                container.innerHTML = buckets.map(b => {
+                    const heightPct = b.minutes > 0 ? Math.max(8, Math.round((b.minutes / maxMins) * 100)) : 3;
+                    const barColor = b.minutes === 0
+                        ? 'bg-stone-200/80'
+                        : (b.metGoal ? 'bg-sage hover:bg-sage-dark' : 'bg-sage-soft/80 hover:bg-sage');
+
+                    return `
+                        <div class="flex-1 min-w-[28px] flex flex-col items-center gap-1.5 group">
+                            <div class="text-[10px] font-semibold text-charcoal/70 opacity-85 group-hover:opacity-100 tabular-nums">
+                                ${b.minutes > 0 ? `${b.minutes}p` : ''}
+                            </div>
+                            <div class="w-full h-36 flex items-end justify-center relative">
+                                <div class="w-full max-w-[34px] ${barColor} rounded-t-xl transition-all duration-300 relative cursor-pointer"
+                                     style="height: ${heightPct}%"
+                                     title="${b.tooltipTitle}: ${b.minutes} phút (${b.pomos} phiên) • ${b.watered} bình nước">
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-0.5 text-[10px] font-semibold text-sky-600 h-3.5">
+                                ${b.watered > 0 ? `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span><span>${b.watered}</span>` : ''}
+                            </div>
+                            <div class="text-[10px] sm:text-[11px] font-medium text-charcoal/65 whitespace-nowrap">
+                                ${b.label}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            /**
+             * Vẽ bản đồ nhiệt 365 ngày gần nhất (53 cột tuần x 7 hàng ngày)
+             */
+            renderHeatmap() {
+                const grid = document.getElementById('heatmapGrid');
+                const history = this.app.state.dailyHistory || {};
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                // Bắt đầu từ 364 ngày trước, lùi về Thứ 2 đầu tuần để căn thẳng hàng
+                const startDate = new Date(today);
+                startDate.setDate(today.getDate() - 364);
+                const startDay = startDate.getDay() === 0 ? 7 : startDate.getDay();
+                startDate.setDate(startDate.getDate() - (startDay - 1));
+
+                const cellsHtml = [];
+                const cursor = new Date(startDate);
+
+                while (cursor <= today) {
+                    const key = this._toDateKey(cursor);
+                    const rec = history[key];
+                    const watered = rec ? (rec.watered || 0) : 0;
+                    const mins = rec ? (rec.focusMinutes || 0) : 0;
+                    const pomos = rec ? (rec.pomos || 0) : 0;
+
+                    let colorClass = 'bg-stone-200/70';
+                    let statusText = 'Chưa có dữ liệu';
+                    if (watered >= 4) {
+                        colorClass = 'bg-sage-dark';
+                        statusText = 'Tươi tốt rực rỡ';
+                    } else if (watered === 3) {
+                        colorClass = 'bg-sage';
+                        statusText = 'Đạt chuẩn 3 bình';
+                    } else if (watered > 0 || pomos > 0) {
+                        colorClass = 'bg-amber-300/85';
+                        statusText = 'Chưa đủ 3 bình';
+                    }
+
+                    const displayDate = `${String(cursor.getDate()).padStart(2, '0')}/${String(cursor.getMonth() + 1).padStart(2, '0')}/${cursor.getFullYear()}`;
+                    const detailStr = `${displayDate}: ${mins} phút (${pomos} phiên) • ${watered} bình (${statusText})`;
+
+                    cellsHtml.push(`
+                        <div class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-[3px] ${colorClass} hover:ring-2 hover:ring-charcoal/40 transition cursor-pointer heatmap-cell"
+                             data-detail="${detailStr}"
+                             title="${detailStr}">
+                        </div>
+                    `);
+
+                    cursor.setDate(cursor.getDate() + 1);
+                }
+
+                grid.innerHTML = cellsHtml.join('');
+
+                grid.querySelectorAll('.heatmap-cell').forEach(cell => {
+                    cell.addEventListener('mouseenter', () => {
+                        document.getElementById('heatmapHoverValue').textContent = cell.dataset.detail;
+                    });
+                    cell.addEventListener('click', () => {
+                        document.getElementById('heatmapHoverValue').textContent = cell.dataset.detail;
+                    });
+                });
+            }
+
+            /**
+             * Hiển thị dòng thời gian 4 cột mốc tiến hóa của cây
+             */
+            renderMilestones() {
+                const container = document.getElementById('milestonesTimeline');
+                const gp = this.app.state.growthPoints;
+                const currentLevel = PlantRenderer.getStageInfo(gp).level;
+                const milestonesDates = this.app.state.stageMilestones || {};
+
+                const stages = [
+                    { level: 1, name: 'Hạt mầm (Mầm Xanh Non Nớt)', req: 'Khởi đầu hành trình (0+ điểm)', minPoints: 0 },
+                    { level: 2, name: 'Cây non (Cây Xô Thơm Nhỏ)', req: 'Tích lũy 6 điểm sinh trưởng', minPoints: 6 },
+                    { level: 3, name: 'Cây trưởng thành (Tán Rộng)', req: 'Tích lũy 15 điểm sinh trưởng', minPoints: 15 },
+                    { level: 4, name: 'Cây cổ thụ nở hoa rực rỡ', req: 'Tích lũy 30 điểm sinh trưởng', minPoints: 30 }
+                ];
+
+                container.innerHTML = stages.map(st => {
+                    const unlocked = currentLevel >= st.level;
+                    const achievedDateKey = milestonesDates[st.level];
+                    let dateBadge = 'Chưa mở khóa';
+
+                    if (unlocked) {
+                        if (achievedDateKey) {
+                            const [y, m, d] = achievedDateKey.split('-');
+                            dateBadge = `Đạt được: ${d}/${m}/${y}`;
+                        } else {
+                            dateBadge = 'Đã đạt được';
+                        }
+                    } else {
+                        const remain = Math.max(0, st.minPoints - gp);
+                        dateBadge = `Còn ${remain} điểm nữa`;
+                    }
+
+                    return `
+                        <div class="relative pl-9 flex items-start justify-between gap-2">
+                            <span class="absolute left-0 top-0.5 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 ${unlocked ? 'bg-sage text-white border-sage-light' : 'bg-cream text-charcoal/45 border-stone-200'}">
+                                ${unlocked ? '✓' : st.level}
+                            </span>
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold ${unlocked ? 'text-charcoal' : 'text-charcoal/55'}">${st.name}</div>
+                                <div class="text-[11px] text-charcoal/50">${st.req}</div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0 ${unlocked ? 'bg-sage-light text-sage-dark' : 'bg-stone-100 text-charcoal/50'}">
+                                ${dateBadge}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // ----------------------------------------------------------------------------
+        // 6. BỘ ĐIỀU KHIỂN CHÍNH (APP CONTROLLER)
         // ----------------------------------------------------------------------------
         class FocusPlantApp {
             constructor() {
                 this.state = StorageManager.load();
                 this.sound = new SoundEngine();
                 this.renderer = new PlantRenderer(document.getElementById('plantCanvas'));
+                this.dashboard = new JourneyDashboard(this);
+                this.activeTab = 'garden'; // 'garden' | 'dashboard'
 
                 // Trạng thái đồng hồ Pomodoro (không lưu chạy ngầm giữa các lần tắt tab để tránh nhảy giờ đột ngột)
                 this.currentMode = 'focus'; // 'focus' | 'shortBreak' | 'longBreak'
@@ -1258,6 +1627,7 @@
 
                 // Kiểm tra qua ngày thực tế ngay khi khởi động
                 this.evaluateDailyTransition(true);
+                this._syncTodayHistoryRecord();
 
                 // Khởi tạo giao diện & sự kiện
                 this.bindEvents();
@@ -1276,6 +1646,69 @@
             }
 
             /**
+             * Đồng bộ bản ghi lịch sử ngày hôm nay trong dailyHistory và cột mốc tiến hóa
+             */
+            _syncTodayHistoryRecord() {
+                const today = DateUtils.getTodayKey();
+                if (!this.state.dailyHistory) this.state.dailyHistory = {};
+                if (!this.state.dailyHistory[today]) {
+                    this.state.dailyHistory[today] = {
+                        pomos: 0,
+                        focusMinutes: 0,
+                        watered: 0,
+                        metGoal: false,
+                        wilted: false
+                    };
+                }
+                const rec = this.state.dailyHistory[today];
+                rec.watered = this.state.wateredToday;
+                rec.metGoal = this.state.wateredToday >= 3;
+                rec.wilted = this.state.isWilted;
+
+                // Kiểm tra & lưu ngày đạt cột mốc cấp độ cây mới
+                const currentLevel = PlantRenderer.getStageInfo(this.state.growthPoints).level;
+                if (!this.state.stageMilestones) this.state.stageMilestones = {};
+                for (let lv = 1; lv <= currentLevel; lv++) {
+                    if (!this.state.stageMilestones[lv]) {
+                        this.state.stageMilestones[lv] = today;
+                    }
+                }
+            }
+
+            /**
+             * Chuyển đổi qua lại giữa Khu vườn và Dashboard Hành trình
+             */
+            switchMainView(viewName) {
+                this.activeTab = viewName;
+                const gardenView = document.getElementById('gardenView');
+                const dashboardView = document.getElementById('dashboardView');
+                const navGardenBtn = document.getElementById('navGardenBtn');
+                const navDashboardBtn = document.getElementById('navDashboardBtn');
+
+                this.sound.playClick();
+
+                if (viewName === 'dashboard') {
+                    gardenView.classList.add('hidden');
+                    dashboardView.classList.remove('hidden');
+                    dashboardView.classList.add('flex');
+
+                    navDashboardBtn.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-sage text-white shadow-xs transition-all flex items-center justify-center gap-1.5';
+                    navGardenBtn.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-charcoal/70 hover:text-charcoal transition-all flex items-center justify-center gap-1.5';
+
+                    this.dashboard.renderAll();
+                } else {
+                    dashboardView.classList.add('hidden');
+                    dashboardView.classList.remove('flex');
+                    gardenView.classList.remove('hidden');
+
+                    navGardenBtn.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-sage text-white shadow-xs transition-all flex items-center justify-center gap-1.5';
+                    navDashboardBtn.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-charcoal/70 hover:text-charcoal transition-all flex items-center justify-center gap-1.5';
+
+                    this.renderer.resize();
+                }
+            }
+
+            /**
              * Kiểm tra quy tắc ngày thực tế:
              * - Nếu sang ngày mới: đánh giá ngày cũ đã tưới đủ 3 bình chưa.
              * - Nếu thiếu (< 3 bình) hoặc bỏ lỡ >= 2 ngày -> cây héo (isWilted = true), reset streak.
@@ -1287,6 +1720,13 @@
 
                 if (diffDays > 0) {
                     const yesterdayWatered = this.state.wateredToday;
+
+                    // Chốt trạng thái ngày cũ vào lịch sử trước khi sang ngày mới
+                    if (lastDate && this.state.dailyHistory[lastDate]) {
+                        this.state.dailyHistory[lastDate].watered = yesterdayWatered;
+                        this.state.dailyHistory[lastDate].metGoal = yesterdayWatered >= 3;
+                        this.state.dailyHistory[lastDate].wilted = yesterdayWatered < 3;
+                    }
 
                     if (diffDays === 1 && yesterdayWatered >= 3) {
                         // Hôm qua chăm sóc đầy đủ -> Cây tiếp tục tươi tốt
@@ -1311,8 +1751,10 @@
                     this.state.wateredToday = 0;
                     this.state.dailyGoalMetToday = false;
                     this.state.lastActiveDate = today;
+                    this._syncTodayHistoryRecord();
                     StorageManager.save(this.state);
                     this.updateUI();
+                    if (this.activeTab === 'dashboard') this.dashboard.renderAll();
                 }
             }
 
@@ -1404,10 +1846,18 @@
                 this.sound.playCompletionBell();
 
                 if (this.currentMode === 'focus') {
-                    // Hoàn thành 1 phiên tập trung -> Thưởng +1 bình nước
+                    // Hoàn thành 1 phiên tập trung -> Thưởng +1 bình nước & lưu lịch sử ngày
+                    const earnedMinutes = Math.max(1, Math.round(this.totalModeSeconds / 60));
                     this.state.waterInventory += 1;
                     this.state.totalPomos += 1;
+
+                    this._syncTodayHistoryRecord();
+                    const today = DateUtils.getTodayKey();
+                    this.state.dailyHistory[today].pomos += 1;
+                    this.state.dailyHistory[today].focusMinutes += earnedMinutes;
+
                     StorageManager.save(this.state);
+                    if (this.activeTab === 'dashboard') this.dashboard.renderAll();
 
                     this.showToast('Hoàn thành phiên tập trung! Bạn nhận được +1 bình nước tưới cây.', 'success');
                 } else {
@@ -1461,14 +1911,19 @@
                     }
                 }
 
-                // Cập nhật chuỗi ngày (Streak) khi đạt mốc 3 bình lần đầu trong ngày
+                // Cập nhật chuỗi ngày (Streak) & kỷ lục khi đạt mốc 3 bình lần đầu trong ngày
                 if (this.state.wateredToday >= 3 && !this.state.dailyGoalMetToday) {
                     this.state.dailyGoalMetToday = true;
                     this.state.streak += 1;
+                    if (this.state.streak > (this.state.bestStreak || 0)) {
+                        this.state.bestStreak = this.state.streak;
+                    }
                 }
 
+                this._syncTodayHistoryRecord();
                 StorageManager.save(this.state);
                 this.updateUI();
+                if (this.activeTab === 'dashboard') this.dashboard.renderAll();
             }
 
             /**
@@ -1644,6 +2099,18 @@
             }
 
             bindEvents() {
+                // Chuyển tab Khu vườn / Hành trình
+                document.getElementById('navGardenBtn').addEventListener('click', () => this.switchMainView('garden'));
+                document.getElementById('navDashboardBtn').addEventListener('click', () => this.switchMainView('dashboard'));
+
+                // Bộ lọc khoảng thời gian trên Dashboard
+                document.querySelectorAll('.period-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.sound.playClick();
+                        this.dashboard.setPeriod(btn.dataset.period);
+                    });
+                });
+
                 // Chuyển chế độ Pomodoro
                 document.querySelectorAll('.mode-btn').forEach(btn => {
                     btn.addEventListener('click', () => this.switchMode(btn.dataset.mode));
