@@ -48,6 +48,8 @@
             background-color: #F7F6F2;
             color: #2C3531;
             -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            padding-bottom: env(safe-area-inset-bottom);
         }
         
         /* Thanh cuộn tinh tế */
@@ -59,32 +61,34 @@
         }
         ::-webkit-scrollbar-thumb {
             background: #CBD5CE;
-            border-radius: 9999px;
+            border-radius: 999px;
         }
-
-        /* Tùy chỉnh thanh trượt âm lượng */
+        /* Tùy chỉnh thanh trượt âm lượng thân thiện cảm ứng di động */
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
             background: transparent;
             cursor: pointer;
+            height: 28px;
+            touch-action: pan-x;
         }
         input[type="range"]::-webkit-slider-runnable-track {
             background: #E2E6E1;
-            height: 6px;
+            height: 8px;
             border-radius: 999px;
         }
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            margin-top: -5px;
+            margin-top: -7px;
             background-color: #5E8C6A;
-            height: 16px;
-            width: 16px;
+            height: 22px;
+            width: 22px;
             border-radius: 50%;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.22);
             transition: transform 0.15s ease;
         }
+        input[type="range"]::-webkit-slider-thumb:active,
         input[type="range"]::-webkit-slider-thumb:hover {
             transform: scale(1.15);
         }
@@ -111,30 +115,30 @@
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-sage-light selection:text-sage-dark">
 
     <!-- Thanh điều hướng & Chỉ số tổng quan trên cùng -->
-    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-sage flex items-center justify-center text-white shadow-sm">
+    <header class="w-full max-w-6xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5 pb-2.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-sage flex items-center justify-center text-white shadow-sm shrink-0">
                 <!-- Icon lá tối giản -->
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
                     <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
                 </svg>
             </div>
             <div>
-                <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-charcoal leading-none">Focus Plant</h1>
-                <p class="text-xs text-charcoal/60 mt-1" id="currentDateLabel">Hôm nay</p>
+                <h1 class="font-display font-bold text-base sm:text-xl tracking-tight text-charcoal leading-none">Focus Plant</h1>
+                <p class="text-[11px] sm:text-xs text-charcoal/60 mt-1" id="currentDateLabel">Hôm nay</p>
             </div>
         </div>
 
         <!-- Bộ chuyển đổi chế độ xem chính: Khu vườn / Hành trình -->
-        <nav class="flex items-center bg-white/90 backdrop-blur-sm border border-stone-200/80 rounded-2xl p-1 shadow-xs order-3 sm:order-2 w-full sm:w-auto justify-center">
-            <button id="navGardenBtn" class="flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-sage text-white shadow-xs transition-all flex items-center justify-center gap-1.5">
+        <nav class="flex items-center bg-white/95 backdrop-blur-sm border border-stone-200/80 rounded-2xl p-1 shadow-xs order-3 sm:order-2 w-full sm:w-auto justify-center">
+            <button id="navGardenBtn" class="flex-1 sm:flex-initial min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage text-white shadow-xs transition-all flex items-center justify-center gap-1.5">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
                 </svg>
                 <span>Khu vườn</span>
             </button>
-            <button id="navDashboardBtn" class="flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-charcoal/70 hover:text-charcoal transition-all flex items-center justify-center gap-1.5">
+            <button id="navDashboardBtn" class="flex-1 sm:flex-initial min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-charcoal/70 hover:text-charcoal transition-all flex items-center justify-center gap-1.5">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
                 </svg>
@@ -143,31 +147,31 @@
         </nav>
 
         <!-- Các thẻ chỉ số nhanh -->
-        <div class="flex items-center gap-2 sm:gap-3 flex-wrap order-2 sm:order-3">
+        <div class="flex items-center gap-1.5 sm:gap-3 order-2 sm:order-3">
             <!-- Chuỗi ngày liên tiếp -->
-            <div class="bg-white/90 backdrop-blur-sm border border-stone-200/80 rounded-2xl px-3.5 py-2 flex items-center gap-2 shadow-xs" title="Số ngày liên tiếp tưới đủ 3 bình nước">
+            <div class="bg-white/90 backdrop-blur-sm border border-stone-200/80 rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 shadow-xs" title="Số ngày liên tiếp tưới đủ 3 bình nước">
                 <span class="text-amber-500">
                     <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2C12 2 7 7.5 7 13C7 16.5 9.5 19.5 12 20.5C14.5 19.5 17 16.5 17 13C17 7.5 12 2 12 2ZM12 17.5C10.5 17.5 9.5 16 9.5 14.5C9.5 13 12 10 12 10C12 10 14.5 13 14.5 14.5C14.5 16 13.5 17.5 12 17.5Z"/></svg>
                 </span>
                 <div>
-                    <div class="text-[10px] uppercase tracking-wider text-charcoal/50 font-semibold">Chuỗi ngày</div>
-                    <div class="text-sm font-bold text-charcoal leading-tight"><span id="streakCount">0</span> ngày</div>
+                    <div class="hidden sm:block text-[10px] uppercase tracking-wider text-charcoal/50 font-semibold">Chuỗi ngày</div>
+                    <div class="text-xs sm:text-sm font-bold text-charcoal leading-tight"><span id="streakCount">0</span> <span class="font-medium sm:font-bold">ngày</span></div>
                 </div>
             </div>
 
             <!-- Tổng phiên tập trung -->
-            <div class="bg-white/90 backdrop-blur-sm border border-stone-200/80 rounded-2xl px-3.5 py-2 flex items-center gap-2 shadow-xs" title="Tổng số phiên Pomodoro đã hoàn thành">
+            <div class="bg-white/90 backdrop-blur-sm border border-stone-200/80 rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 shadow-xs" title="Tổng số phiên Pomodoro đã hoàn thành">
                 <span class="text-sage">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 </span>
                 <div>
-                    <div class="text-[10px] uppercase tracking-wider text-charcoal/50 font-semibold">Đã tập trung</div>
-                    <div class="text-sm font-bold text-charcoal leading-tight"><span id="totalPomosCount">0</span> phiên</div>
+                    <div class="hidden sm:block text-[10px] uppercase tracking-wider text-charcoal/50 font-semibold">Đã tập trung</div>
+                    <div class="text-xs sm:text-sm font-bold text-charcoal leading-tight"><span id="totalPomosCount">0</span> <span class="font-medium sm:font-bold">phiên</span></div>
                 </div>
             </div>
 
             <!-- Nút Cài đặt thời gian -->
-            <button id="openSettingsBtn" class="bg-white hover:bg-stone-50 active:scale-95 transition border border-stone-200/80 rounded-2xl p-2.5 text-charcoal/70 hover:text-charcoal shadow-xs" title="Cài đặt thời gian Pomodoro">
+            <button id="openSettingsBtn" class="bg-white hover:bg-stone-50 active:scale-95 transition border border-stone-200/80 rounded-2xl p-2.5 min-w-[40px] min-h-[40px] flex items-center justify-center text-charcoal/70 hover:text-charcoal shadow-xs" title="Cài đặt thời gian Pomodoro">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                 </svg>
@@ -176,29 +180,29 @@
     </header>
 
     <!-- CHẾ ĐỘ XEM 1: KHU VƯỜN & ĐỒNG HỒ POMODORO -->
-    <main id="gardenView" class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+    <main id="gardenView" class="w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
         
         <!-- CỘT TRÁI: Đồng hồ Pomodoro & Bộ trộn Âm thanh tập trung -->
-        <section class="lg:col-span-5 flex flex-col gap-5">
+        <section class="lg:col-span-5 flex flex-col gap-4 sm:gap-5">
             
             <!-- Thẻ Đồng hồ Pomodoro -->
-            <div class="bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/70 shadow-sm flex flex-col items-center justify-between">
+            <div class="bg-white rounded-3xl p-4 sm:p-7 border border-stone-200/70 shadow-sm flex flex-col items-center justify-between">
                 
                 <!-- Bộ chuyển đổi chế độ -->
                 <div class="w-full grid grid-cols-3 gap-1.5 bg-cream p-1.5 rounded-2xl">
-                    <button data-mode="focus" class="mode-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-sage shadow-xs">
+                    <button data-mode="focus" class="mode-btn min-h-[38px] py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-sage shadow-xs">
                         Tập trung
                     </button>
-                    <button data-mode="shortBreak" class="mode-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium text-charcoal/65 hover:text-charcoal transition-all">
+                    <button data-mode="shortBreak" class="mode-btn min-h-[38px] py-2 px-2 rounded-xl text-xs sm:text-sm font-medium text-charcoal/65 hover:text-charcoal transition-all">
                         Nghỉ ngắn
                     </button>
-                    <button data-mode="longBreak" class="mode-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium text-charcoal/65 hover:text-charcoal transition-all">
+                    <button data-mode="longBreak" class="mode-btn min-h-[38px] py-2 px-2 rounded-xl text-xs sm:text-sm font-medium text-charcoal/65 hover:text-charcoal transition-all">
                         Nghỉ dài
                     </button>
                 </div>
 
                 <!-- Vòng tròn tiến độ SVG & Số đếm ngược -->
-                <div class="relative w-56 h-56 sm:w-64 sm:h-64 my-6 flex items-center justify-center">
+                <div class="relative w-48 h-48 sm:w-64 sm:h-64 my-4 sm:my-6 flex items-center justify-center">
                     <svg class="w-full h-full -rotate-90 transform" viewBox="0 0 220 220">
                         <!-- Vòng nền -->
                         <circle cx="110" cy="110" r="96" stroke="#EFF2EE" stroke-width="10" fill="none" />
@@ -209,13 +213,13 @@
                     </svg>
                     
                     <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                        <span id="timerStatusBadge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-sage-light text-sage-dark mb-2">
+                        <span id="timerStatusBadge" class="text-[11px] sm:text-xs font-medium px-2.5 py-0.5 rounded-full bg-sage-light text-sage-dark mb-1.5 sm:mb-2">
                             Sẵn sàng tập trung
                         </span>
-                        <div id="timerDisplay" class="font-display font-bold text-5xl sm:text-6xl tracking-tight text-charcoal tabular-nums">
+                        <div id="timerDisplay" class="font-display font-bold text-4xl sm:text-6xl tracking-tight text-charcoal tabular-nums">
                             25:00
                         </div>
-                        <p id="timerRewardHint" class="text-xs text-charcoal/55 mt-2 flex items-center gap-1">
+                        <p id="timerRewardHint" class="text-[11px] sm:text-xs text-charcoal/55 mt-1.5 sm:mt-2 flex items-center gap-1">
                             <svg class="w-3.5 h-3.5 text-sky-500 fill-current" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
                             Hoàn thành nhận +1 bình nước
                         </p>
@@ -224,13 +228,13 @@
 
                 <!-- Các nút điều khiển đồng hồ -->
                 <div class="w-full flex items-center justify-center gap-3">
-                    <button id="startPauseBtn" class="flex-1 max-w-[210px] py-3.5 px-6 rounded-2xl bg-sage hover:bg-sage-dark active:scale-[0.98] text-white font-semibold text-base shadow-sm transition-all flex items-center justify-center gap-2">
+                    <button id="startPauseBtn" class="flex-1 max-w-[230px] min-h-[48px] py-3.5 px-6 rounded-2xl bg-sage hover:bg-sage-dark active:scale-[0.98] text-white font-semibold text-base shadow-sm transition-all flex items-center justify-center gap-2">
                         <svg id="playIcon" class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                         <svg id="pauseIcon" class="w-5 h-5 fill-current hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
                         <span id="startPauseText">Bắt đầu</span>
                     </button>
 
-                    <button id="resetTimerBtn" class="p-3.5 rounded-2xl bg-cream hover:bg-stone-200/70 active:scale-95 text-charcoal/75 transition-all" title="Đặt lại đồng hồ">
+                    <button id="resetTimerBtn" class="min-w-[48px] min-h-[48px] p-3.5 rounded-2xl bg-cream hover:bg-stone-200/70 active:scale-95 text-charcoal/75 transition-all flex items-center justify-center" title="Đặt lại đồng hồ">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
                         </svg>
@@ -239,22 +243,22 @@
             </div>
 
             <!-- Thẻ Âm thanh tập trung (Web Audio API) -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/70 shadow-sm flex flex-col gap-4">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-8 h-8 rounded-xl bg-sage-light text-sage-dark flex items-center justify-center">
+            <div class="bg-white rounded-3xl p-4 sm:p-6 border border-stone-200/70 shadow-sm flex flex-col gap-3.5 sm:gap-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-sage-light text-sage-dark flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
                             </svg>
                         </span>
                         <div>
                             <h2 class="font-display font-bold text-sm text-charcoal">Không gian âm thanh</h2>
-                            <p class="text-[11px] text-charcoal/55">Tổng hợp thời gian thực giúp giữ nhịp tập trung</p>
+                            <p class="text-[11px] text-charcoal/55" id="audioStatusSubtitle">Chạm chọn kênh để phát nền tập trung</p>
                         </div>
                     </div>
 
                     <!-- Bật/Tắt tiếng tích tắc -->
-                    <button id="tickToggleBtn" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-stone-200 bg-cream text-charcoal/70 hover:text-charcoal transition flex items-center gap-1.5" title="Bật/tắt tiếng tích tắc mỗi giây khi chạy đồng hồ">
+                    <button id="tickToggleBtn" class="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-medium border border-stone-200 bg-cream text-charcoal/70 hover:text-charcoal active:scale-95 transition flex items-center gap-1.5 shrink-0" title="Bật/tắt tiếng tích tắc mỗi giây khi chạy đồng hồ">
                         <span id="tickIndicator" class="w-2 h-2 rounded-full bg-stone-300"></span>
                         Tích tắc
                     </button>
@@ -262,29 +266,29 @@
 
                 <!-- Các kênh âm thanh nền -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <button data-sound="none" class="sound-btn p-2.5 rounded-2xl border border-sage bg-sage-light/60 text-sage-dark text-xs font-semibold flex flex-col items-center gap-1.5 transition">
+                    <button data-sound="none" class="sound-btn min-h-[58px] p-2.5 rounded-2xl border border-sage bg-sage-light/60 text-sage-dark text-xs font-semibold flex flex-col items-center justify-center gap-1.5 active:scale-95 transition">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v6a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/></svg>
                         <span>Yên tĩnh</span>
                     </button>
 
-                    <button data-sound="rain" class="sound-btn p-2.5 rounded-2xl border border-stone-200/80 bg-cream/60 hover:bg-cream text-charcoal/75 text-xs font-medium flex flex-col items-center gap-1.5 transition">
+                    <button data-sound="rain" class="sound-btn min-h-[58px] p-2.5 rounded-2xl border border-stone-200/80 bg-cream/60 hover:bg-cream text-charcoal/75 text-xs font-medium flex flex-col items-center justify-center gap-1.5 active:scale-95 transition">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="16" y1="13" x2="16" y2="21"/><line x1="8" y1="13" x2="8" y2="21"/><line x1="12" y1="15" x2="12" y2="23"/><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>
                         <span>Mưa rơi</span>
                     </button>
 
-                    <button data-sound="nature" class="sound-btn p-2.5 rounded-2xl border border-stone-200/80 bg-cream/60 hover:bg-cream text-charcoal/75 text-xs font-medium flex flex-col items-center gap-1.5 transition">
+                    <button data-sound="nature" class="sound-btn min-h-[58px] p-2.5 rounded-2xl border border-stone-200/80 bg-cream/60 hover:bg-cream text-charcoal/75 text-xs font-medium flex flex-col items-center justify-center gap-1.5 active:scale-95 transition">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
                         <span>Gió & Suối</span>
                     </button>
 
-                    <button data-sound="synth" class="sound-btn p-2.5 rounded-2xl border border-stone-200/80 bg-cream/60 hover:bg-cream text-charcoal/75 text-xs font-medium flex flex-col items-center gap-1.5 transition">
+                    <button data-sound="synth" class="sound-btn min-h-[58px] p-2.5 rounded-2xl border border-stone-200/80 bg-cream/60 hover:bg-cream text-charcoal/75 text-xs font-medium flex flex-col items-center justify-center gap-1.5 active:scale-95 transition">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
                         <span>Ambient</span>
                     </button>
                 </div>
 
                 <!-- Thanh âm lượng -->
-                <div class="flex items-center gap-3 pt-1">
+                <div class="flex items-center gap-3 pt-0.5">
                     <svg class="w-4 h-4 text-charcoal/50 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
                     </svg>
@@ -295,12 +299,12 @@
         </section>
 
         <!-- CỘT PHẢI: Khu vườn Minimalist Vector & Chăm sóc cây -->
-        <section class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-7 border border-stone-200/70 shadow-sm flex flex-col justify-between relative overflow-hidden">
+        <section class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-7 border border-stone-200/70 shadow-sm flex flex-col justify-between relative overflow-hidden">
             
             <!-- Header khu vực cây: Giai đoạn phát triển & Trạng thái sức khỏe -->
-            <div class="flex flex-wrap items-start justify-between gap-3 z-10">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 z-10">
                 <div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <span id="plantStageBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-sage-light text-sage-dark">
                             Giai đoạn 1 • Hạt mầm
                         </span>
@@ -308,7 +312,7 @@
                             Đang tươi tốt
                         </span>
                     </div>
-                    <h2 id="plantTitle" class="font-display font-bold text-xl sm:text-2xl text-charcoal mt-2">
+                    <h2 id="plantTitle" class="font-display font-bold text-lg sm:text-2xl text-charcoal mt-2">
                         Cây Xô Thơm Nhỏ
                     </h2>
                     <p id="plantSubtitle" class="text-xs sm:text-sm text-charcoal/60 mt-0.5">
@@ -317,7 +321,7 @@
                 </div>
 
                 <!-- Thanh tiến độ tưới nước trong ngày (0/3 bình) -->
-                <div class="bg-cream rounded-2xl p-3 border border-stone-200/60 min-w-[165px]">
+                <div class="bg-cream rounded-2xl p-3 border border-stone-200/60 w-full sm:w-auto sm:min-w-[165px]">
                     <div class="flex items-center justify-between text-xs mb-1.5">
                         <span class="font-medium text-charcoal/70">Tưới hôm nay</span>
                         <span class="font-bold text-charcoal"><span id="wateredTodayText">0</span>/3 bình</span>
@@ -332,17 +336,17 @@
             </div>
 
             <!-- Khung HTML5 Canvas vẽ cây Vector chuyển động -->
-            <div class="relative w-full flex-1 min-h-[310px] sm:min-h-[370px] my-3 rounded-2xl bg-gradient-to-b from-[#F4F7F3] to-[#EAECE6] border border-stone-200/50 overflow-hidden cursor-pointer select-none" id="canvasContainer" title="Chạm vào cây để tưới nước">
+            <div class="relative w-full flex-1 min-h-[250px] sm:min-h-[370px] my-3 rounded-2xl bg-gradient-to-b from-[#F4F7F3] to-[#EAECE6] border border-stone-200/50 overflow-hidden cursor-pointer select-none" id="canvasContainer" title="Chạm vào cây để tưới nước">
                 <canvas id="plantCanvas" class="w-full h-full block"></canvas>
                 
                 <!-- Gợi ý nhỏ trên Canvas khi có bình nước -->
-                <div id="canvasTapHint" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 bg-white/85 backdrop-blur-xs px-3 py-1 rounded-full text-[11px] font-medium text-sage-dark shadow-xs pointer-events-none">
+                <div id="canvasTapHint" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-xs px-3 py-1 rounded-full text-[11px] font-medium text-sage-dark shadow-xs pointer-events-none whitespace-nowrap">
                     Chạm vào cây hoặc bấm nút bên dưới để tưới
                 </div>
             </div>
 
             <!-- Thanh hành động tưới cây & Kho bình nước -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1 z-10">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 pt-1 z-10">
                 <!-- Kho bình nước hiện có -->
                 <div class="flex items-center gap-3 bg-sky-50/80 border border-sky-100 rounded-2xl px-4 py-2.5">
                     <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-600 flex items-center justify-center shrink-0">
@@ -353,12 +357,12 @@
                     </div>
                     <div>
                         <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-800/65">Kho bình nước</div>
-                        <div class="text-base font-bold text-sky-950"><span id="waterInventoryCount">0</span> bình nước</div>
+                        <div class="text-sm sm:text-base font-bold text-sky-950"><span id="waterInventoryCount">0</span> bình nước</div>
                     </div>
                 </div>
 
                 <!-- Nút Tưới Cây chính -->
-                <button id="waterPlantBtn" class="py-3.5 px-6 rounded-2xl bg-sky-600 hover:bg-sky-700 disabled:bg-stone-200 disabled:text-stone-400 disabled:cursor-not-allowed active:scale-[0.98] text-white font-semibold text-sm sm:text-base shadow-sm transition-all flex items-center justify-center gap-2.5">
+                <button id="waterPlantBtn" class="min-h-[48px] py-3.5 px-6 rounded-2xl bg-sky-600 hover:bg-sky-700 disabled:bg-stone-200 disabled:text-stone-400 disabled:cursor-not-allowed active:scale-[0.98] text-white font-semibold text-sm sm:text-base shadow-sm transition-all flex items-center justify-center gap-2.5">
                     <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
                         <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
                     </svg>
@@ -565,191 +569,176 @@
     </div>
 
     <!-- Vùng hiển thị thông báo nổi (Toast) -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+    <div id="toastContainer" class="fixed bottom-4 left-3.5 right-3.5 sm:left-auto sm:right-5 sm:bottom-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
     <script>
-        /**
-         * ============================================================================
-         * FOCUS PLANT - ỨNG DỤNG POMODORO & CHĂM SÓC CÂY
-         * Kiến trúc module:
-         * 1. DateUtils: Xử lý chuỗi ngày địa phương chuẩn YYYY-MM-DD và chênh lệch ngày.
-         * 2. StorageManager: Lưu & khôi phục dữ liệu tự động qua localStorage.
-         * 3. SoundEngine: Bộ tổng hợp âm thanh Web Audio API (Mưa, Gió suối, Synth, SFX).
-         * 4. PlantRenderer: Vẽ cây Minimalist Vector chuyển động 60fps trên HTML5 Canvas.
-         * 5. AppController: Điều phối đồng hồ Pomodoro, logic tưới cây & giao diện.
-         * ============================================================================
-         */
-
         // ----------------------------------------------------------------------------
-        // 1. TIỆN ÍCH NGÀY THỰC TẾ (LOCAL DATE UTILS)
+        // 1. TIỆN ÍCH NGÀY THÁNG CHUẨN ĐỊA PHƯƠNG (DATE UTILS)
         // ----------------------------------------------------------------------------
-        const DateUtils = {
-            /**
-             * Lấy chuỗi ngày địa phương hiện tại dạng 'YYYY-MM-DD'
-             */
-            getTodayKey() {
-                const now = new Date();
-                const year = now.getFullYear();
-                const month = String(now.getMonth() + 1).padStart(2, '0');
-                const day = String(now.getDate()).padStart(2, '0');
-                return `${year}-${month}-${day}`;
-            },
-
-            /**
-             * Tính số ngày chênh lệch giữa 2 chuỗi 'YYYY-MM-DD' (dateB - dateA)
-             */
-            getDaysDifference(dateStrA, dateStrB) {
-                if (!dateStrA || !dateStrB) return 0;
-                const [yA, mA, dA] = dateStrA.split('-').map(Number);
-                const [yB, mB, dB] = dateStrB.split('-').map(Number);
-                const utcA = Date.UTC(yA, mA - 1, dA);
-                const utcB = Date.UTC(yB, mB - 1, dB);
-                return Math.floor((utcB - utcA) / (1000 * 60 * 60 * 24));
-            },
-
-            /**
-             * Định dạng hiển thị ngày tiếng Việt thân thiện
-             */
-            formatDisplayDate() {
-                const now = new Date();
-                return now.toLocaleDateString('vi-VN', {
-                    weekday: 'long',
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: 'numeric'
-                });
+        class DateUtils {
+            static getTodayKey(date = new Date()) {
+                const y = date.getFullYear();
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const d = String(date.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
             }
-        };
 
-        // ----------------------------------------------------------------------------
-        // 2. QUẢN LÝ LƯU TRỮ LOCALSTORAGE & QUY TẮC SINH TRƯỞNG THEO NGÀY
-        // ----------------------------------------------------------------------------
-        const STORAGE_KEY = 'focus_plant_save_v1';
-
-        const DEFAULT_STATE = {
-            // Tài nguyên & Cây cối
-            waterInventory: 1,          // Tặng sẵn 1 bình nước khởi đầu để trải nghiệm
-            wateredToday: 0,            // Số bình đã tưới trong ngày hiện tại (mục tiêu >= 3)
-            lastActiveDate: DateUtils.getTodayKey(),
-            growthPoints: 2,            // Điểm tích lũy độ lớn của cây
-            isWilted: false,            // Trạng thái héo nếu hôm qua tưới < 3 bình
-            streak: 0,                  // Chuỗi ngày liên tiếp tưới đủ 3 bình
-            bestStreak: 0,              // Kỷ lục chuỗi ngày liên tiếp dài nhất
-            totalPomos: 0,              // Tổng số phiên Pomodoro hoàn thành
-            dailyGoalMetToday: false,   // Đã đạt mốc 3 bình hôm nay chưa
-
-            // Lịch sử chi tiết từng ngày: { 'YYYY-MM-DD': { pomos, focusMinutes, watered, metGoal, wilted } }
-            dailyHistory: {},
-
-            // Ngày đạt các cột mốc tiến hóa của cây: { 1: 'YYYY-MM-DD', 2: null, 3: null, 4: null }
-            stageMilestones: {
-                1: DateUtils.getTodayKey(),
-                2: null,
-                3: null,
-                4: null
-            },
-
-            // Cài đặt Pomodoro (giây)
-            settings: {
-                focusDuration: 25 * 60,
-                shortBreakDuration: 5 * 60,
-                longBreakDuration: 15 * 60,
-                ambientSound: 'none',   // 'none' | 'rain' | 'nature' | 'synth'
-                tickEnabled: false,
-                volume: 0.6
+            static parseKey(key) {
+                if (!key || typeof key !== 'string') return null;
+                const parts = key.split('-').map(Number);
+                if (parts.length !== 3 || parts.some(isNaN)) return null;
+                return new Date(parts[0], parts[1] - 1, parts[2]);
             }
-        };
 
+            static getDaysDifference(fromKey, toKey) {
+                const d1 = this.parseKey(fromKey);
+                const d2 = this.parseKey(toKey);
+                if (!d1 || !d2) return 0;
+                d1.setHours(0, 0, 0, 0);
+                d2.setHours(0, 0, 0, 0);
+                return Math.round((d2.getTime() - d1.getTime()) / (1000 * 60 * 60 * 24));
+            }
+
+            static formatDisplayDate(date = new Date()) {
+                const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+                const dayName = days[date.getDay()];
+                const d = String(date.getDate()).padStart(2, '0');
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const y = date.getFullYear();
+                return `${dayName}, ${d}/${m}/${y}`;
+            }
+        }
+
+        // ----------------------------------------------------------------------------
+        // 2. QUẢN LÝ LƯU TRỮ LOCALSTORAGE (STORAGE MANAGER)
+        // ----------------------------------------------------------------------------
         class StorageManager {
-            static load() {
-                try {
-                    const raw = localStorage.getItem(STORAGE_KEY);
-                    if (!raw) {
-                        const initial = JSON.parse(JSON.stringify(DEFAULT_STATE));
-                        const today = DateUtils.getTodayKey();
-                        initial.lastActiveDate = today;
-                        initial.stageMilestones[1] = today;
-                        initial.dailyHistory[today] = {
+            static STORAGE_KEY = 'focus_plant_state_v1';
+
+            static getDefaultState() {
+                const today = DateUtils.getTodayKey();
+                return {
+                    lastActiveDate: today,
+                    waterInventory: 0,
+                    wateredToday: 0,
+                    dailyGoalMetToday: false,
+                    isWilted: false,
+                    growthPoints: 0,
+                    totalPomos: 0,
+                    streak: 0,
+                    bestStreak: 0,
+                    dailyHistory: {
+                        [today]: {
                             pomos: 0,
                             focusMinutes: 0,
                             watered: 0,
                             metGoal: false,
                             wilted: false
-                        };
-                        this.save(initial);
-                        return initial;
+                        }
+                    },
+                    stageMilestones: {
+                        1: today
+                    },
+                    settings: {
+                        focusDuration: 25 * 60,
+                        shortBreakDuration: 5 * 60,
+                        longBreakDuration: 15 * 60,
+                        ambientSound: 'none',
+                        tickEnabled: false,
+                        volume: 0.6
                     }
+                };
+            }
+
+            static load() {
+                const defaults = this.getDefaultState();
+                try {
+                    const raw = localStorage.getItem(this.STORAGE_KEY);
+                    if (!raw) return defaults;
                     const parsed = JSON.parse(raw);
-                    const today = DateUtils.getTodayKey();
-                    // Hợp nhất với DEFAULT_STATE để tương thích dữ liệu cũ
-                    const state = {
-                        ...DEFAULT_STATE,
+                    if (!parsed || typeof parsed !== 'object') return defaults;
+
+                    return {
+                        ...defaults,
                         ...parsed,
-                        dailyHistory: parsed.dailyHistory || {},
-                        stageMilestones: {
-                            ...DEFAULT_STATE.stageMilestones,
-                            ...(parsed.stageMilestones || {})
-                        },
+                        dailyHistory: parsed.dailyHistory && typeof parsed.dailyHistory === 'object'
+                            ? parsed.dailyHistory
+                            : defaults.dailyHistory,
+                        stageMilestones: parsed.stageMilestones && typeof parsed.stageMilestones === 'object'
+                            ? parsed.stageMilestones
+                            : defaults.stageMilestones,
                         settings: {
-                            ...DEFAULT_STATE.settings,
+                            ...defaults.settings,
                             ...(parsed.settings || {})
                         }
                     };
-                    if (typeof state.bestStreak !== 'number') {
-                        state.bestStreak = state.streak || 0;
-                    }
-                    if (!state.stageMilestones[1]) {
-                        state.stageMilestones[1] = state.lastActiveDate || today;
-                    }
-                    // Đảm bảo luôn có bản ghi cho ngày active hiện tại
-                    if (!state.dailyHistory[state.lastActiveDate]) {
-                        state.dailyHistory[state.lastActiveDate] = {
-                            pomos: 0,
-                            focusMinutes: 0,
-                            watered: state.wateredToday || 0,
-                            metGoal: (state.wateredToday || 0) >= 3,
-                            wilted: !!state.isWilted
-                        };
-                    }
-                    return state;
                 } catch (err) {
-                    console.error('Lỗi đọc localStorage:', err);
-                    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                    console.warn('Không thể đọc dữ liệu từ localStorage, dùng mặc định:', err);
+                    return defaults;
                 }
             }
 
             static save(state) {
                 try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(state));
                 } catch (err) {
-                    console.error('Lỗi lưu localStorage:', err);
+                    console.warn('Không thể lưu dữ liệu vào localStorage:', err);
                 }
             }
         }
 
         // ----------------------------------------------------------------------------
-        // 3. HỆ THỐNG ÂM THANH TỔNG HỢP WEB AUDIO API
+        // 3. HỆ THỐNG ÂM THANH TỔNG HỢP WEB AUDIO API (TỐI ƯU DI ĐỘNG iOS/ANDROID)
         // ----------------------------------------------------------------------------
         class SoundEngine {
             constructor() {
                 this.ctx = null;
                 this.masterGain = null;
+                this.ambientGain = null;
+                this.currentAmbient = 'none';
                 this.ambientNodes = [];
                 this.synthInterval = null;
-                this.currentAmbient = 'none';
                 this.volume = 0.6;
+                this.isUnlocked = false;
             }
 
-            _initContext() {
+            ensureContext() {
                 if (!this.ctx) {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return false;
                     this.ctx = new AudioCtx();
                     this.masterGain = this.ctx.createGain();
                     this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
                     this.masterGain.connect(this.ctx.destination);
+
+                    this.ambientGain = this.ctx.createGain();
+                    this.ambientGain.gain.setValueAtTime(0.45, this.ctx.currentTime);
+                    this.ambientGain.connect(this.masterGain);
                 }
                 if (this.ctx.state === 'suspended') {
-                    this.ctx.resume();
+                    this.ctx.resume().catch(() => {});
+                }
+                return true;
+            }
+
+            unlock() {
+                if (!this.ensureContext()) return;
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume().then(() => {
+                        this.isUnlocked = true;
+                        if (this.currentAmbient !== 'none' && this.ambientNodes.length === 0 && !this.synthInterval) {
+                            this.startAmbient(this.currentAmbient);
+                        }
+                    }).catch(() => {});
+                } else if (!this.isUnlocked) {
+                    try {
+                        const buffer = this.ctx.createBuffer(1, 1, 22050);
+                        const source = this.ctx.createBufferSource();
+                        source.buffer = buffer;
+                        source.connect(this.ctx.destination);
+                        source.start(0);
+                        this.isUnlocked = true;
+                    } catch (e) {}
                 }
             }
 
@@ -769,836 +758,843 @@
                     try {
                         if (node.stop) node.stop();
                         if (node.disconnect) node.disconnect();
-                    } catch (_) {}
+                    } catch (e) {}
                 });
                 this.ambientNodes = [];
-                this.currentAmbient = 'none';
             }
 
-            setAmbient(type) {
-                if (this.currentAmbient === type) return;
-                this.stopAmbient();
-                this.currentAmbient = type;
-                if (type === 'none') return;
+            createNoiseBuffer(type = 'pink') {
+                const bufferSize = this.ctx.sampleRate * 3;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const output = buffer.getChannelData(0);
 
-                this._initContext();
-                const now = this.ctx.currentTime;
+                if (type === 'white') {
+                    for (let i = 0; i < bufferSize; i++) {
+                        output[i] = Math.random() * 2 - 1;
+                    }
+                } else {
+                    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                    for (let i = 0; i < bufferSize; i++) {
+                        const white = Math.random() * 2 - 1;
+                        b0 = 0.99886 * b0 + white * 0.0555179;
+                        b1 = 0.99332 * b1 + white * 0.0750759;
+                        b2 = 0.96900 * b2 + white * 0.1538520;
+                        b3 = 0.86650 * b3 + white * 0.3104856;
+                        b4 = 0.55000 * b4 + white * 0.5329522;
+                        b5 = -0.7616 * b5 - white * 0.0168980;
+                        output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
+                        b6 = white * 0.115926;
+                    }
+                }
+                return buffer;
+            }
+
+            startAmbient(type) {
+                this.currentAmbient = type;
+                this.stopAmbient();
+                if (type === 'none') return;
+                if (!this.ensureContext()) return;
 
                 if (type === 'rain') {
-                    const bufferSize = this.ctx.sampleRate * 3;
-                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                    const data = buffer.getChannelData(0);
-                    let lastOut = 0;
-                    for (let i = 0; i < bufferSize; i++) {
-                        const white = Math.random() * 2 - 1;
-                        data[i] = (lastOut + 0.04 * white) / 1.04;
-                        lastOut = data[i];
-                        data[i] *= 2.5;
-                    }
+                    const source = this.ctx.createBufferSource();
+                    source.buffer = this.createNoiseBuffer('pink');
+                    source.loop = true;
 
-                    const noise = this.ctx.createBufferSource();
-                    noise.buffer = buffer;
-                    noise.loop = true;
+                    const lowpass = this.ctx.createBiquadFilter();
+                    lowpass.type = 'lowpass';
+                    lowpass.frequency.setValueAtTime(1150, this.ctx.currentTime);
 
-                    const filter = this.ctx.createBiquadFilter();
-                    filter.type = 'lowpass';
-                    filter.frequency.setValueAtTime(950, now);
+                    const highpass = this.ctx.createBiquadFilter();
+                    highpass.type = 'highpass';
+                    highpass.frequency.setValueAtTime(180, this.ctx.currentTime);
 
                     const gain = this.ctx.createGain();
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.linearRampToValueAtTime(0.32, now + 0.8);
+                    gain.gain.setValueAtTime(0.85, this.ctx.currentTime);
 
-                    noise.connect(filter);
-                    filter.connect(gain);
-                    gain.connect(this.masterGain);
-                    noise.start();
-                    this.ambientNodes.push(noise, filter, gain);
+                    source.connect(highpass);
+                    highpass.connect(lowpass);
+                    lowpass.connect(gain);
+                    gain.connect(this.ambientGain);
+                    source.start();
+
+                    this.ambientNodes.push(source, lowpass, highpass, gain);
                 } else if (type === 'nature') {
-                    const bufferSize = this.ctx.sampleRate * 4;
-                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                    const data = buffer.getChannelData(0);
-                    let b0 = 0, b1 = 0, b2 = 0;
-                    for (let i = 0; i < bufferSize; i++) {
-                        const white = Math.random() * 2 - 1;
-                        b0 = 0.997 * b0 + white * 0.029;
-                        b1 = 0.985 * b1 + white * 0.032;
-                        b2 = 0.950 * b2 + white * 0.048;
-                        data[i] = (b0 + b1 + b2 + white * 0.02) * 1.4;
-                    }
+                    const source = this.ctx.createBufferSource();
+                    source.buffer = this.createNoiseBuffer('pink');
+                    source.loop = true;
 
-                    const noise = this.ctx.createBufferSource();
-                    noise.buffer = buffer;
-                    noise.loop = true;
-
-                    const filter = this.ctx.createBiquadFilter();
-                    filter.type = 'bandpass';
-                    filter.frequency.setValueAtTime(420, now);
-                    filter.Q.setValueAtTime(1.4, now);
+                    const bandpass = this.ctx.createBiquadFilter();
+                    bandpass.type = 'bandpass';
+                    bandpass.frequency.setValueAtTime(420, this.ctx.currentTime);
+                    bandpass.Q.setValueAtTime(1.4, this.ctx.currentTime);
 
                     const lfo = this.ctx.createOscillator();
-                    lfo.frequency.setValueAtTime(0.14, now);
+                    lfo.type = 'sine';
+                    lfo.frequency.setValueAtTime(0.14, this.ctx.currentTime);
+
                     const lfoGain = this.ctx.createGain();
-                    lfoGain.gain.setValueAtTime(180, now);
+                    lfoGain.gain.setValueAtTime(220, this.ctx.currentTime);
+
                     lfo.connect(lfoGain);
-                    lfoGain.connect(filter.frequency);
+                    lfoGain.connect(bandpass.frequency);
 
                     const gain = this.ctx.createGain();
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.linearRampToValueAtTime(0.38, now + 0.8);
+                    gain.gain.setValueAtTime(0.95, this.ctx.currentTime);
 
-                    noise.connect(filter);
-                    filter.connect(gain);
-                    gain.connect(this.masterGain);
-                    noise.start();
+                    source.connect(bandpass);
+                    bandpass.connect(gain);
+                    gain.connect(this.ambientGain);
+
+                    source.start();
                     lfo.start();
-                    this.ambientNodes.push(noise, filter, lfo, lfoGain, gain);
+                    this.ambientNodes.push(source, bandpass, lfo, lfoGain, gain);
                 } else if (type === 'synth') {
                     const chords = [
-                        [174.61, 220.00, 261.63, 329.63],
-                        [146.83, 174.61, 220.00, 261.63],
-                        [130.81, 196.00, 246.94, 293.66],
-                        [164.81, 196.00, 246.94, 293.66]
+                        [261.63, 329.63, 392.00, 493.88],
+                        [220.00, 261.63, 329.63, 392.00],
+                        [174.61, 220.00, 261.63, 349.23],
+                        [196.00, 246.94, 293.66, 392.00]
                     ];
                     let step = 0;
+
                     const playPadChord = () => {
                         if (!this.ctx || this.currentAmbient !== 'synth') return;
-                        const t = this.ctx.currentTime;
-                        const freqs = chords[step % chords.length];
+                        const now = this.ctx.currentTime;
+                        const notes = chords[step % chords.length];
                         step++;
 
-                        freqs.forEach(freq => {
+                        notes.forEach(freq => {
                             const osc = this.ctx.createOscillator();
-                            osc.type = 'sine';
-                            osc.frequency.setValueAtTime(freq, t);
+                            const filter = this.ctx.createBiquadFilter();
+                            const noteGain = this.ctx.createGain();
 
-                            const env = this.ctx.createGain();
-                            env.gain.setValueAtTime(0.0001, t);
-                            env.gain.linearRampToValueAtTime(0.055, t + 1.4);
-                            env.gain.exponentialRampToValueAtTime(0.0001, t + 4.8);
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(freq, now);
 
-                            osc.connect(env);
-                            env.connect(this.masterGain);
-                            osc.start(t);
-                            osc.stop(t + 4.9);
+                            filter.type = 'lowpass';
+                            filter.frequency.setValueAtTime(680, now);
+
+                            noteGain.gain.setValueAtTime(0.0001, now);
+                            noteGain.gain.linearRampToValueAtTime(0.075, now + 1.4);
+                            noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.2);
+
+                            osc.connect(filter);
+                            filter.connect(noteGain);
+                            noteGain.connect(this.ambientGain);
+
+                            osc.start(now);
+                            osc.stop(now + 5.4);
                         });
                     };
 
                     playPadChord();
-                    this.synthInterval = setInterval(playPadChord, 4400);
+                    this.synthInterval = setInterval(playPadChord, 4800);
                 }
             }
 
-            playClick() {
-                this._initContext();
-                const t = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(620, t);
-                osc.frequency.exponentialRampToValueAtTime(280, t + 0.045);
-
-                gain.gain.setValueAtTime(0.08, t);
-                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-
-                osc.connect(gain);
-                gain.connect(this.masterGain);
-                osc.start(t);
-                osc.stop(t + 0.05);
-            }
-
             playTick() {
-                this._initContext();
-                const t = this.ctx.currentTime;
+                if (!this.ensureContext()) return;
+                const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(880, t);
 
-                gain.gain.setValueAtTime(0.035, t);
-                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.025);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, now);
+                osc.frequency.exponentialRampToValueAtTime(320, now + 0.025);
+
+                gain.gain.setValueAtTime(0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
 
                 osc.connect(gain);
                 gain.connect(this.masterGain);
-                osc.start(t);
-                osc.stop(t + 0.03);
+                osc.start(now);
+                osc.stop(now + 0.035);
             }
 
-            playCompletionBell() {
-                this._initContext();
-                const notes = [523.25, 659.25, 783.99, 1046.50];
-                notes.forEach((freq, idx) => {
-                    const t = this.ctx.currentTime + idx * 0.14;
+            playBell() {
+                if (!this.ensureContext()) return;
+                const now = this.ctx.currentTime;
+                const freqs = [523.25, 659.25, 783.99, 1046.50];
+                freqs.forEach((f, idx) => {
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, t);
+                    osc.frequency.setValueAtTime(f, now + idx * 0.12);
 
-                    gain.gain.setValueAtTime(0.001, t);
-                    gain.gain.linearRampToValueAtTime(0.18, t + 0.03);
-                    gain.gain.exponentialRampToValueAtTime(0.0008, t + 1.4);
+                    gain.gain.setValueAtTime(0.0001, now + idx * 0.12);
+                    gain.gain.linearRampToValueAtTime(0.18 / (idx + 1), now + idx * 0.12 + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 1.8);
 
                     osc.connect(gain);
                     gain.connect(this.masterGain);
-                    osc.start(t);
-                    osc.stop(t + 1.45);
+                    osc.start(now + idx * 0.12);
+                    osc.stop(now + idx * 0.12 + 1.9);
                 });
             }
 
             playWaterSound() {
-                this._initContext();
-                const drops = [420, 560, 490, 680, 790];
-                drops.forEach((baseFreq, idx) => {
-                    const t = this.ctx.currentTime + idx * 0.085;
+                if (!this.ensureContext()) return;
+                const now = this.ctx.currentTime;
+                for (let i = 0; i < 5; i++) {
+                    const start = now + i * 0.09;
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(baseFreq, t);
-                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, t + 0.11);
 
-                    gain.gain.setValueAtTime(0.001, t);
-                    gain.gain.linearRampToValueAtTime(0.14, t + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+                    osc.type = 'sine';
+                    const baseFreq = 420 + Math.random() * 260;
+                    osc.frequency.setValueAtTime(baseFreq, start);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.75, start + 0.11);
+
+                    gain.gain.setValueAtTime(0.0001, start);
+                    gain.gain.linearRampToValueAtTime(0.14, start + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.13);
 
                     osc.connect(gain);
                     gain.connect(this.masterGain);
-                    osc.start(t);
-                    osc.stop(t + 0.14);
-                });
+                    osc.start(start);
+                    osc.stop(start + 0.14);
+                }
             }
         }
 
         // ----------------------------------------------------------------------------
-        // 4. BỘ VẼ CÂY MINIMALIST VECTOR TRÊN HTML5 CANVAS
+        // 4. BỘ VẼ CÂY MINIMALIST VECTOR TRÊN HTML5 CANVAS (PLANT RENDERER)
         // ----------------------------------------------------------------------------
         class PlantRenderer {
-            constructor(canvas) {
+            static getStageInfo(growthPoints) {
+                if (growthPoints < 3) {
+                    return {
+                        stage: 1,
+                        name: 'Hạt mầm',
+                        title: 'Mầm Xô Thơm Nhỏ',
+                        minPoints: 0,
+                        nextPoints: 3,
+                        desc: 'Những chiếc lá đầu tiên vừa nhú khỏi lớp đất ẩm.'
+                    };
+                } else if (growthPoints < 9) {
+                    return {
+                        stage: 2,
+                        name: 'Cây non',
+                        title: 'Cây Xô Thơm Vươn Chồi',
+                        minPoints: 3,
+                        nextPoints: 9,
+                        desc: 'Thân cây cứng cáp hơn và bắt đầu phân nhánh xanh mướt.'
+                    };
+                } else if (growthPoints < 18) {
+                    return {
+                        stage: 3,
+                        name: 'Cây trưởng thành',
+                        title: 'Cây Xô Thơm Tán Rộng',
+                        minPoints: 9,
+                        nextPoints: 18,
+                        desc: 'Tán lá sum suê tỏa bóng mát dịu dàng cho góc làm việc.'
+                    };
+                } else {
+                    return {
+                        stage: 4,
+                        name: 'Cổ thụ nở hoa',
+                        title: 'Cổ Thụ Tập Trung Nở Hoa',
+                        minPoints: 18,
+                        nextPoints: null,
+                        desc: 'Cây đã đạt độ viên mãn với những đóa hoa tinh khôi.'
+                    };
+                }
+            }
+
+            constructor(canvas, container) {
                 this.canvas = canvas;
+                this.container = container;
                 this.ctx = canvas.getContext('2d');
                 this.droplets = [];
                 this.sparkles = [];
-                this.waterPulse = 0;
+                this.plantState = {
+                    growthPoints: 0,
+                    isWilted: false,
+                    wateredToday: 0
+                };
+                this.currentWiltFactor = 0;
+                this.currentScale = 1;
+                this.lastFrameTime = performance.now();
+
                 this.resize();
                 window.addEventListener('resize', () => this.resize());
             }
 
-            static getStageInfo(growthPoints) {
-                if (growthPoints < 6) {
-                    return { level: 1, name: 'Hạt mầm', title: 'Mầm Xanh Non Nớt' };
-                } else if (growthPoints < 15) {
-                    return { level: 2, name: 'Cây non', title: 'Cây Xô Thơm Nhỏ' };
-                } else if (growthPoints < 30) {
-                    return { level: 3, name: 'Trưởng thành', title: 'Cây Xô Thơm Tán Rộng' };
-                } else {
-                    return { level: 4, name: 'Cổ thụ nở hoa', title: 'Cây Cổ Thụ Bình Yên' };
-                }
-            }
-
             resize() {
-                if (!this.canvas || !this.canvas.parentElement) return;
-                const rect = this.canvas.parentElement.getBoundingClientRect();
+                if (!this.container || !this.canvas) return;
+                const rect = this.container.getBoundingClientRect();
                 const dpr = Math.min(window.devicePixelRatio || 1, 2);
                 this.width = Math.max(260, rect.width);
-                this.height = Math.max(260, rect.height);
+                this.height = Math.max(240, rect.height);
                 this.canvas.width = this.width * dpr;
                 this.canvas.height = this.height * dpr;
                 this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
 
-            triggerWaterEffect() {
-                this.waterPulse = 1;
-                const cx = this.width * 0.5;
-                const topY = this.height * 0.22;
+            updateState(state) {
+                this.plantState = {
+                    growthPoints: state.growthPoints || 0,
+                    isWilted: Boolean(state.isWilted),
+                    wateredToday: state.wateredToday || 0
+                };
+            }
 
-                for (let i = 0; i < 16; i++) {
+            triggerWaterEffect() {
+                const cx = this.width * 0.5;
+                const topY = this.height * 0.16;
+                for (let i = 0; i < 18; i++) {
                     this.droplets.push({
                         x: cx + (Math.random() - 0.5) * 110,
-                        y: topY - Math.random() * 45,
-                        vy: 2.5 + Math.random() * 2.5,
-                        r: 3 + Math.random() * 2.5,
-                        alpha: 0.9
+                        y: topY - Math.random() * 50,
+                        vy: 150 + Math.random() * 110,
+                        radius: 2.5 + Math.random() * 2.5,
+                        alpha: 0.95
                     });
                 }
-
                 for (let i = 0; i < 10; i++) {
                     this.sparkles.push({
-                        x: cx + (Math.random() - 0.5) * 140,
-                        y: this.height * (0.35 + Math.random() * 0.35),
-                        vy: -0.6 - Math.random() * 0.8,
-                        size: 2 + Math.random() * 2.5,
-                        life: 1
+                        x: cx + (Math.random() - 0.5) * 130,
+                        y: this.height * 0.52 + (Math.random() - 0.5) * 80,
+                        vy: -25 - Math.random() * 35,
+                        life: 1,
+                        size: 3 + Math.random() * 3
                     });
                 }
             }
 
-            render(state) {
+            lerp(a, b, t) {
+                return a + (b - a) * t;
+            }
+
+            lerpColor(hex1, hex2, t) {
+                const c1 = parseInt(hex1.slice(1), 16);
+                const c2 = parseInt(hex2.slice(1), 16);
+                const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
+                const r2 = (c2 >> 16) & 255, g2 = (c2 >> 8) & 255, b2 = c2 & 255;
+                const r = Math.round(this.lerp(r1, r2, t));
+                const g = Math.round(this.lerp(g1, g2, t));
+                const b = Math.round(this.lerp(b1, b2, t));
+                return `rgb(${r}, ${g}, ${b})`;
+            }
+
+            drawLeaf(ctx, x, y, length, width, angle, color, wiltFactor) {
+                ctx.save();
+                ctx.translate(x, y);
+                const droopAngle = angle + (angle >= 0 ? 0.35 : -0.35) * wiltFactor;
+                ctx.rotate(droopAngle);
+
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(length * 0.5, -width, length, 0);
+                ctx.quadraticCurveTo(length * 0.5, width, 0, 0);
+                ctx.fillStyle = color;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(2, 0);
+                ctx.lineTo(length * 0.78, 0);
+                ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            drawFlower(ctx, x, y, radius, alpha = 1) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.globalAlpha = alpha;
+                const petals = 5;
+                for (let i = 0; i < petals; i++) {
+                    ctx.rotate((Math.PI * 2) / petals);
+                    ctx.beginPath();
+                    ctx.arc(0, -radius * 0.65, radius * 0.52, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FFF9F0';
+                    ctx.fill();
+                }
+                ctx.beginPath();
+                ctx.arc(0, 0, radius * 0.38, 0, Math.PI * 2);
+                ctx.fillStyle = '#F4B942';
+                ctx.fill();
+                ctx.restore();
+            }
+
+            render(now) {
+                const dt = Math.min(0.05, (now - this.lastFrameTime) / 1000);
+                this.lastFrameTime = now;
+
+                const targetWilt = this.plantState.isWilted ? 1 : 0;
+                this.currentWiltFactor = this.lerp(this.currentWiltFactor, targetWilt, dt * 4);
+
                 const ctx = this.ctx;
                 const w = this.width;
                 const h = this.height;
-                if (!w || !h) return;
-
-                const time = performance.now() * 0.001;
                 ctx.clearRect(0, 0, w, h);
 
-                const isWilted = !!state.isWilted;
-                const wateredToday = state.wateredToday || 0;
-                const gp = state.growthPoints || 0;
-                const stage = PlantRenderer.getStageInfo(gp);
-
                 const cx = w * 0.5;
-                const potBaseY = h * 0.84;
+                const potBottomY = h * 0.87;
+                const potHeight = Math.min(68, h * 0.2);
+                const potTopY = potBottomY - potHeight;
+                const potTopWidth = Math.min(116, w * 0.32);
+                const potBottomWidth = potTopWidth * 0.72;
 
-                // Ánh sáng nền dịu nhẹ phía sau cây
-                const sunGrad = ctx.createRadialGradient(cx, h * 0.45, 10, cx, h * 0.45, Math.min(w, h) * 0.45);
-                if (isWilted) {
-                    sunGrad.addColorStop(0, 'rgba(218, 185, 130, 0.22)');
-                    sunGrad.addColorStop(1, 'rgba(218, 185, 130, 0)');
+                // Vòng hào quang nền dịu mắt
+                const haloRadius = Math.min(w, h) * 0.33;
+                const grad = ctx.createRadialGradient(cx, potTopY - haloRadius * 0.55, 10, cx, potTopY - haloRadius * 0.55, haloRadius);
+                if (this.currentWiltFactor > 0.5) {
+                    grad.addColorStop(0, 'rgba(200, 157, 84, 0.16)');
+                    grad.addColorStop(1, 'rgba(200, 157, 84, 0)');
                 } else {
-                    sunGrad.addColorStop(0, wateredToday >= 3 ? 'rgba(136, 176, 146, 0.28)' : 'rgba(165, 198, 172, 0.20)');
-                    sunGrad.addColorStop(1, 'rgba(165, 198, 172, 0)');
+                    grad.addColorStop(0, 'rgba(94, 140, 106, 0.18)');
+                    grad.addColorStop(1, 'rgba(94, 140, 106, 0)');
                 }
-                ctx.fillStyle = sunGrad;
-                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(cx, potTopY - haloRadius * 0.55, haloRadius, 0, Math.PI * 2);
+                ctx.fill();
 
                 // Bóng đổ dưới đáy chậu
                 ctx.fillStyle = 'rgba(44, 53, 49, 0.08)';
                 ctx.beginPath();
-                ctx.ellipse(cx, potBaseY + 6, 72, 11, 0, 0, Math.PI * 2);
+                ctx.ellipse(cx, potBottomY + 4, potBottomWidth * 0.72, 7, 0, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Hệ số nhún nhẹ khi tưới nước & đung đưa theo gió
-                if (this.waterPulse > 0) {
-                    this.waterPulse = Math.max(0, this.waterPulse - 0.025);
-                }
-                const bounceScale = 1 + Math.sin(this.waterPulse * Math.PI) * 0.04;
-                const sway = isWilted
-                    ? Math.sin(time * 0.8) * 0.02 + 0.14
-                    : Math.sin(time * 1.4) * 0.045;
+                // Màu sắc cây theo trạng thái tươi/héo
+                const stemColor = this.lerpColor('#4E7A5B', '#8E7349', this.currentWiltFactor);
+                const leafMainColor = this.lerpColor('#5E8C6A', '#C89D54', this.currentWiltFactor);
+                const leafLightColor = this.lerpColor('#82AD8D', '#D9B46F', this.currentWiltFactor);
 
-                // Vẽ thân và tán cây từ miệng chậu trở lên
-                const soilY = potBaseY - 56;
+                const stageInfo = PlantRenderer.getStageInfo(this.plantState.growthPoints);
+                const sway = Math.sin(now * 0.0018) * (0.045 * (1 - this.currentWiltFactor * 0.5));
+                const wiltBend = this.currentWiltFactor * 0.28;
+
+                // Vẽ thân & tán cây
                 ctx.save();
-                ctx.translate(cx, soilY);
-                ctx.scale(bounceScale, bounceScale);
+                ctx.translate(cx, potTopY + 4);
+                ctx.rotate(sway + wiltBend);
 
-                const stemColor = isWilted ? '#9C7E54' : '#5D4E3C';
-                const leafMain = isWilted ? '#C89D54' : '#5E8C6A';
-                const leafLight = isWilted ? '#DEC083' : '#88B092';
-                const leafDark = isWilted ? '#A67C37' : '#43694D';
-
-                const stemHeight = Math.min(h * 0.48, 70 + gp * 3.8);
-                const tipX = Math.sin(sway) * stemHeight * 0.45;
-                const tipY = -stemHeight + (isWilted ? 18 : 0);
+                const baseStemHeight = stageInfo.stage === 1 ? 52 :
+                                       stageInfo.stage === 2 ? 96 :
+                                       stageInfo.stage === 3 ? 136 : 162;
+                const stemHeight = Math.min(baseStemHeight, h * 0.48);
 
                 // Thân chính cong mềm mại
-                ctx.strokeStyle = stemColor;
-                ctx.lineWidth = Math.min(12, 4 + stage.level * 1.8);
-                ctx.lineCap = 'round';
                 ctx.beginPath();
-                ctx.moveTo(0, 4);
-                ctx.quadraticCurveTo(tipX * 0.35, -stemHeight * 0.5, tipX, tipY);
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(wiltBend * 28, -stemHeight * 0.5, wiltBend * 45, -stemHeight);
+                ctx.strokeStyle = stemColor;
+                ctx.lineWidth = stageInfo.stage === 1 ? 4 : stageInfo.stage === 2 ? 6 : 8;
+                ctx.lineCap = 'round';
                 ctx.stroke();
 
-                // Vẽ các cặp lá dọc thân cây
-                const leafPairs = Math.min(5, stage.level + 1);
-                for (let i = 1; i <= leafPairs; i++) {
-                    const t = i / (leafPairs + 0.5);
-                    const bx = tipX * t * t;
-                    const by = tipY * t;
-                    const leafSize = (18 + stage.level * 6) * (1.15 - t * 0.35);
-                    const droop = isWilted ? 0.55 : -0.25;
+                const tipX = wiltBend * 45;
+                const tipY = -stemHeight;
 
-                    this._drawLeaf(ctx, bx, by, -0.75 + droop + sway, leafSize, i % 2 === 0 ? leafMain : leafLight);
-                    this._drawLeaf(ctx, bx, by, 0.75 - droop + sway, leafSize, i % 2 === 0 ? leafLight : leafMain);
-                }
-
-                // Tán lá tròn Minimalist Vector cho cấp 2 trở lên
-                if (stage.level >= 2) {
-                    const canopyR = 32 + stage.level * 12;
-                    ctx.fillStyle = leafDark;
-                    ctx.beginPath();
-                    ctx.arc(tipX - canopyR * 0.42, tipY + 6, canopyR * 0.72, 0, Math.PI * 2);
-                    ctx.arc(tipX + canopyR * 0.42, tipY + 6, canopyR * 0.72, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.fillStyle = leafMain;
-                    ctx.beginPath();
-                    ctx.arc(tipX, tipY - 6, canopyR * 0.88, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.fillStyle = leafLight;
-                    ctx.beginPath();
-                    ctx.arc(tipX - canopyR * 0.18, tipY - canopyR * 0.25, canopyR * 0.46, 0, Math.PI * 2);
-                    ctx.fill();
+                if (stageInfo.stage === 1) {
+                    this.drawLeaf(ctx, tipX * 0.65, tipY * 0.65, 24, 11, -0.55, leafMainColor, this.currentWiltFactor);
+                    this.drawLeaf(ctx, tipX * 0.75, tipY * 0.75, 24, 11, -2.55, leafLightColor, this.currentWiltFactor);
+                    this.drawLeaf(ctx, tipX, tipY, 20, 9, -1.55, leafMainColor, this.currentWiltFactor);
+                } else if (stageInfo.stage === 2) {
+                    this.drawLeaf(ctx, tipX * 0.4, tipY * 0.4, 30, 13, -0.45, leafMainColor, this.currentWiltFactor);
+                    this.drawLeaf(ctx, tipX * 0.45, tipY * 0.45, 30, 13, -2.65, leafMainColor, this.currentWiltFactor);
+                    this.drawLeaf(ctx, tipX * 0.75, tipY * 0.75, 28, 12, -0.5, leafLightColor, this.currentWiltFactor);
+                    this.drawLeaf(ctx, tipX * 0.8, tipY * 0.8, 28, 12, -2.6, leafLightColor, this.currentWiltFactor);
+                    this.drawLeaf(ctx, tipX, tipY, 24, 10, -1.57, leafMainColor, this.currentWiltFactor);
                 } else {
-                    // Lá mầm trên đỉnh cho cấp 1
-                    this._drawLeaf(ctx, tipX, tipY, -0.55 + (isWilted ? 0.45 : 0) + sway, 24, leafMain);
-                    this._drawLeaf(ctx, tipX, tipY, 0.55 - (isWilted ? 0.45 : 0) + sway, 24, leafLight);
-                }
+                    // Tán cây trưởng thành / cổ thụ nhiều tầng
+                    const layers = [
+                        { yRatio: 0.35, span: 38, size: 34, color: leafMainColor },
+                        { yRatio: 0.58, span: 44, size: 36, color: leafLightColor },
+                        { yRatio: 0.80, span: 32, size: 30, color: leafMainColor }
+                    ];
+                    layers.forEach(layer => {
+                        const bx = tipX * layer.yRatio;
+                        const by = tipY * layer.yRatio;
+                        this.drawLeaf(ctx, bx, by, layer.size, 14, -0.42, layer.color, this.currentWiltFactor);
+                        this.drawLeaf(ctx, bx, by, layer.size, 14, -2.72, layer.color, this.currentWiltFactor);
+                    });
 
-                // Nở hoa khi tưới đủ >= 3 bình trong ngày hoặc đạt cấp 4 (và không bị héo)
-                if (!isWilted && (wateredToday >= 3 || stage.level >= 4)) {
-                    const flowerCount = stage.level >= 4 ? 5 : 3;
-                    for (let f = 0; f < flowerCount; f++) {
-                        const angle = (f / flowerCount) * Math.PI * 2 + time * 0.2;
-                        const dist = stage.level >= 2 ? 24 + (f % 2) * 14 : 10;
-                        const fx = tipX + Math.cos(angle) * dist;
-                        const fy = tipY - 4 + Math.sin(angle) * dist * 0.75;
-                        this._drawFlower(ctx, fx, fy, 6.5);
+                    // Vòm tán lá tròn tối giản
+                    const canopyY = tipY - 12;
+                    ctx.fillStyle = leafMainColor;
+                    ctx.beginPath();
+                    ctx.arc(tipX - 26, canopyY + 10, 26, 0, Math.PI * 2);
+                    ctx.arc(tipX + 26, canopyY + 10, 26, 0, Math.PI * 2);
+                    ctx.arc(tipX, canopyY - 8, 32, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = leafLightColor;
+                    ctx.beginPath();
+                    ctx.arc(tipX - 12, canopyY - 4, 20, 0, Math.PI * 2);
+                    ctx.arc(tipX + 14, canopyY + 2, 18, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Giai đoạn 4: Nở hoa khi không bị héo
+                    if (stageInfo.stage === 4 && this.currentWiltFactor < 0.5) {
+                        const flowerAlpha = 1 - this.currentWiltFactor * 2;
+                        this.drawFlower(ctx, tipX - 24, canopyY + 4, 7, flowerAlpha);
+                        this.drawFlower(ctx, tipX + 22, canopyY + 2, 7.5, flowerAlpha);
+                        this.drawFlower(ctx, tipX, canopyY - 18, 8, flowerAlpha);
                     }
                 }
-
                 ctx.restore();
 
-                // Vẽ chậu gốm tối giản
-                this._drawPot(ctx, cx, potBaseY);
+                // Vẽ Chậu cây tối giản
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(cx - potTopWidth * 0.5, potTopY);
+                ctx.lineTo(cx + potTopWidth * 0.5, potTopY);
+                ctx.lineTo(cx + potBottomWidth * 0.5, potBottomY);
+                ctx.lineTo(cx - potBottomWidth * 0.5, potBottomY);
+                ctx.closePath();
+                ctx.fillStyle = '#C98A6B';
+                ctx.fill();
 
-                // Cập nhật & vẽ hạt lấp lánh
-                for (let i = this.sparkles.length - 1; i >= 0; i--) {
-                    const sp = this.sparkles[i];
-                    sp.y += sp.vy;
-                    sp.life -= 0.018;
-                    if (sp.life <= 0) {
-                        this.sparkles.splice(i, 1);
-                        continue;
-                    }
-                    ctx.fillStyle = `rgba(255, 245, 200, ${sp.life})`;
+                // Miệng chậu nổi nhẹ
+                const rimHeight = 12;
+                ctx.beginPath();
+                ctx.roundRect(cx - potTopWidth * 0.54, potTopY - 4, potTopWidth * 1.08, rimHeight, 6);
+                ctx.fillStyle = '#B87758';
+                ctx.fill();
+
+                // Hiển thị nước đã tưới hôm nay bằng các giọt nhỏ trên thân chậu
+                for (let i = 0; i < 3; i++) {
+                    const dotX = cx + (i - 1) * 16;
+                    const dotY = potTopY + potHeight * 0.54;
                     ctx.beginPath();
-                    ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+                    ctx.arc(dotX, dotY, 3.5, 0, Math.PI * 2);
+                    ctx.fillStyle = i < this.plantState.wateredToday ? '#E0F2FE' : 'rgba(255,255,255,0.28)';
                     ctx.fill();
                 }
+                ctx.restore();
 
-                // Cập nhật & vẽ giọt nước rơi
+                // Hiệu ứng giọt nước rơi
                 for (let i = this.droplets.length - 1; i >= 0; i--) {
                     const d = this.droplets[i];
-                    d.y += d.vy;
-                    d.vy += 0.14;
-                    if (d.y >= soilY + 4) {
+                    d.y += d.vy * dt;
+                    d.alpha -= dt * 0.85;
+                    if (d.y >= potTopY || d.alpha <= 0) {
                         this.droplets.splice(i, 1);
                         continue;
                     }
-                    ctx.fillStyle = `rgba(14, 165, 233, ${d.alpha})`;
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, d.alpha);
+                    ctx.fillStyle = '#38BDF8';
                     ctx.beginPath();
-                    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-                    ctx.moveTo(d.x - d.r, d.y);
-                    ctx.lineTo(d.x, d.y - d.r * 2.1);
-                    ctx.lineTo(d.x + d.r, d.y);
+                    ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
                     ctx.fill();
+                    ctx.restore();
                 }
-            }
 
-            _drawLeaf(ctx, x, y, angle, size, color) {
-                ctx.save();
-                ctx.translate(x, y);
-                ctx.rotate(angle);
-                ctx.fillStyle = color;
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.quadraticCurveTo(size * 0.5, -size * 0.45, size, 0);
-                ctx.quadraticCurveTo(size * 0.5, size * 0.45, 0, 0);
-                ctx.fill();
-                ctx.restore();
-            }
-
-            _drawFlower(ctx, x, y, r) {
-                ctx.save();
-                ctx.translate(x, y);
-                ctx.fillStyle = '#FFFDF9';
-                for (let p = 0; p < 5; p++) {
-                    const a = (p / 5) * Math.PI * 2;
+                // Hiệu ứng lấp lánh sinh trưởng
+                for (let i = this.sparkles.length - 1; i >= 0; i--) {
+                    const s = this.sparkles[i];
+                    s.y += s.vy * dt;
+                    s.life -= dt * 1.1;
+                    if (s.life <= 0) {
+                        this.sparkles.splice(i, 1);
+                        continue;
+                    }
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, s.life);
+                    ctx.fillStyle = '#6EE7B7';
                     ctx.beginPath();
-                    ctx.arc(Math.cos(a) * r * 0.65, Math.sin(a) * r * 0.65, r * 0.52, 0, Math.PI * 2);
+                    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
                     ctx.fill();
+                    ctx.restore();
                 }
-                ctx.fillStyle = '#F4B942';
-                ctx.beginPath();
-                ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            }
-
-            _drawPot(ctx, cx, baseY) {
-                const topY = baseY - 58;
-                const topW = 96;
-                const botW = 68;
-
-                // Thân chậu
-                ctx.fillStyle = '#C68B6B';
-                ctx.beginPath();
-                ctx.moveTo(cx - topW * 0.5, topY + 12);
-                ctx.lineTo(cx + topW * 0.5, topY + 12);
-                ctx.lineTo(cx + botW * 0.5, baseY);
-                ctx.quadraticCurveTo(cx, baseY + 5, cx - botW * 0.5, baseY);
-                ctx.closePath();
-                ctx.fill();
-
-                // Vành chậu
-                ctx.fillStyle = '#D69E7E';
-                ctx.beginPath();
-                ctx.roundRect(cx - topW * 0.56, topY, topW * 1.12, 15, 7);
-                ctx.fill();
-
-                // Đĩa hứng nước dưới đáy
-                ctx.fillStyle = '#B07657';
-                ctx.beginPath();
-                ctx.roundRect(cx - botW * 0.62, baseY + 1, botW * 1.24, 7, 3.5);
-                ctx.fill();
             }
         }
 
         // ----------------------------------------------------------------------------
-        // 5. BỘ PHÂN TÍCH & HIỂN THỊ DASHBOARD HÀNH TRÌNH (JOURNEY DASHBOARD)
+        // 5. BỘ RENDER DASHBOARD HÀNH TRÌNH DÀI NGÀY (DASHBOARD RENDERER)
         // ----------------------------------------------------------------------------
-        class JourneyDashboard {
-            constructor(app) {
-                this.app = app;
-                this.selectedPeriod = 'day7'; // 'day7' | 'day14' | 'week' | 'month' | 'year'
+        class DashboardRenderer {
+            constructor() {
+                this.selectedPeriod = 'day7';
+                this.chartSubtitleMap = {
+                    day7: 'Phút tập trung và lượng nước tưới trong 7 ngày gần nhất',
+                    day14: 'Nhịp độ duy trì sự tập trung trong 14 ngày qua',
+                    week: 'Tổng hợp thời gian tập trung theo 12 tuần gần nhất',
+                    month: 'Tiến độ rèn luyện sự tập trung qua 12 tháng',
+                    year: 'Tổng kết hành trình tập trung theo từng năm'
+                };
             }
 
             setPeriod(period) {
                 this.selectedPeriod = period;
-                document.querySelectorAll('.period-btn').forEach(btn => {
-                    if (btn.dataset.period === period) {
-                        btn.className = 'period-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-sage shadow-xs transition whitespace-nowrap';
-                    } else {
-                        btn.className = 'period-btn px-3 py-1.5 rounded-xl text-xs font-medium text-charcoal/65 hover:text-charcoal transition whitespace-nowrap';
-                    }
-                });
-                this.renderChart();
             }
 
-            renderAll() {
-                this.renderSummaryCards();
-                this.renderChart();
-                this.renderHeatmap();
-                this.renderMilestones();
+            formatDuration(minutes) {
+                if (minutes < 60) return `${minutes} phút`;
+                const h = Math.floor(minutes / 60);
+                const m = minutes % 60;
+                return m > 0 ? `${h}g ${m}p` : `${h} giờ`;
             }
 
-            _formatMinutesHuman(totalMins) {
-                if (totalMins < 60) return `${totalMins} phút`;
-                const hrs = Math.floor(totalMins / 60);
-                const mins = totalMins % 60;
-                return mins > 0 ? `${hrs} giờ ${mins}p` : `${hrs} giờ`;
-            }
-
-            _parseDateKey(key) {
-                const [y, m, d] = key.split('-').map(Number);
-                return new Date(y, m - 1, d);
-            }
-
-            _toDateKey(dateObj) {
-                const y = dateObj.getFullYear();
-                const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-                const d = String(dateObj.getDate()).padStart(2, '0');
-                return `${y}-${m}-${d}`;
-            }
-
-            renderSummaryCards() {
-                const history = this.app.state.dailyHistory || {};
-                const entries = Object.values(history);
+            render(state) {
+                const history = state.dailyHistory || {};
+                const keys = Object.keys(history).sort();
 
                 let totalMinutes = 0;
                 let totalWatered = 0;
-                let goalDays = 0;
                 let activeDays = 0;
+                let goalDays = 0;
 
-                entries.forEach(item => {
+                keys.forEach(k => {
+                    const item = history[k] || {};
                     totalMinutes += item.focusMinutes || 0;
                     totalWatered += item.watered || 0;
-                    if ((item.watered || 0) >= 3 || item.metGoal) goalDays++;
-                    if ((item.pomos || 0) > 0 || (item.watered || 0) > 0) activeDays++;
+                    if ((item.focusMinutes || 0) > 0 || (item.watered || 0) > 0) {
+                        activeDays++;
+                    }
+                    if ((item.watered || 0) >= 3 || item.metGoal) {
+                        goalDays++;
+                    }
                 });
 
-                const trackedDays = Math.max(1, entries.length);
-                const avgMins = activeDays > 0 ? Math.round(totalMinutes / activeDays) : 0;
+                const trackedDays = Math.max(1, keys.length);
+                const avgMinutes = activeDays > 0 ? Math.round(totalMinutes / activeDays) : 0;
                 const goalRate = Math.round((goalDays / trackedDays) * 100);
 
-                document.getElementById('dashTotalTime').textContent = this._formatMinutesHuman(totalMinutes);
-                document.getElementById('dashAvgDailyTime').textContent = `Trung bình ${avgMins} phút/ngày hoạt động`;
-                document.getElementById('dashTotalPomos').textContent = this.app.state.totalPomos;
+                document.getElementById('dashTotalTime').textContent = this.formatDuration(totalMinutes);
+                document.getElementById('dashAvgDailyTime').textContent = `Trung bình ${avgMinutes} phút/ngày hoạt động`;
+                document.getElementById('dashTotalPomos').textContent = state.totalPomos || 0;
                 document.getElementById('dashTotalWatered').textContent = totalWatered;
-                document.getElementById('dashCurrentStreak').textContent = this.app.state.streak;
-                document.getElementById('dashBestStreak').textContent = Math.max(this.app.state.bestStreak || 0, this.app.state.streak);
+                document.getElementById('dashCurrentStreak').textContent = state.streak || 0;
+                document.getElementById('dashBestStreak').textContent = Math.max(state.bestStreak || 0, state.streak || 0);
                 document.getElementById('dashGoalRate').textContent = `${goalRate}%`;
                 document.getElementById('dashGoalDaysCount').textContent = goalDays;
                 document.getElementById('dashTrackedDaysCount').textContent = trackedDays;
+
+                document.getElementById('chartPeriodSubtitle').textContent =
+                    this.chartSubtitleMap[this.selectedPeriod] || '';
+
+                this.renderBarChart(history);
+                this.renderHeatmap(history);
+                this.renderMilestones(state);
             }
 
-            /**
-             * Xây dựng dữ liệu cột cho từng bộ lọc Ngày / Tuần / Tháng / Năm
-             */
-            _buildChartBuckets() {
-                const history = this.app.state.dailyHistory || {};
-                const today = new Date();
-                today.setHours(0, 0, 0, 0);
+            buildSeriesData(history) {
+                const now = new Date();
+                now.setHours(0, 0, 0, 0);
 
                 if (this.selectedPeriod === 'day7' || this.selectedPeriod === 'day14') {
                     const count = this.selectedPeriod === 'day7' ? 7 : 14;
-                    const buckets = [];
+                    const series = [];
                     for (let i = count - 1; i >= 0; i--) {
-                        const d = new Date(today);
-                        d.setDate(today.getDate() - i);
-                        const key = this._toDateKey(d);
-                        const rec = history[key] || { focusMinutes: 0, watered: 0, pomos: 0 };
+                        const d = new Date(now);
+                        d.setDate(now.getDate() - i);
+                        const key = DateUtils.getTodayKey(d);
+                        const entry = history[key] || { focusMinutes: 0, watered: 0, pomos: 0 };
                         const label = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
-                        buckets.push({
+                        series.push({
                             label,
-                            tooltipTitle: `Ngày ${label}/${d.getFullYear()}`,
-                            minutes: rec.focusMinutes || 0,
-                            watered: rec.watered || 0,
-                            pomos: rec.pomos || 0,
-                            metGoal: (rec.watered || 0) >= 3
+                            minutes: entry.focusMinutes || 0,
+                            watered: entry.watered || 0,
+                            metGoal: (entry.watered || 0) >= 3
                         });
                     }
-                    return buckets;
+                    return series;
                 }
 
                 if (this.selectedPeriod === 'week') {
-                    // 12 tuần gần nhất (mỗi tuần tính từ Thứ 2 đến Chủ Nhật)
-                    const buckets = [];
-                    const dayOfWeek = today.getDay() === 0 ? 7 : today.getDay();
-                    const currentMonday = new Date(today);
-                    currentMonday.setDate(today.getDate() - (dayOfWeek - 1));
+                    const series = [];
+                    const currentDay = now.getDay();
+                    const diffToMonday = currentDay === 0 ? 6 : currentDay - 1;
+                    const thisMonday = new Date(now);
+                    thisMonday.setDate(now.getDate() - diffToMonday);
 
                     for (let w = 11; w >= 0; w--) {
-                        const startOfWeek = new Date(currentMonday);
-                        startOfWeek.setDate(currentMonday.getDate() - w * 7);
-                        let sumMins = 0, sumWater = 0, sumPomos = 0, goalDays = 0;
+                        const weekStart = new Date(thisMonday);
+                        weekStart.setDate(thisMonday.getDate() - w * 7);
+                        let minutes = 0;
+                        let watered = 0;
+                        let goalDays = 0;
 
-                        for (let dOffset = 0; dOffset < 7; dOffset++) {
-                            const cur = new Date(startOfWeek);
-                            cur.setDate(startOfWeek.getDate() + dOffset);
-                            const rec = history[this._toDateKey(cur)];
-                            if (rec) {
-                                sumMins += rec.focusMinutes || 0;
-                                sumWater += rec.watered || 0;
-                                sumPomos += rec.pomos || 0;
-                                if ((rec.watered || 0) >= 3) goalDays++;
+                        for (let d = 0; d < 7; d++) {
+                            const cur = new Date(weekStart);
+                            cur.setDate(weekStart.getDate() + d);
+                            const entry = history[DateUtils.getTodayKey(cur)];
+                            if (entry) {
+                                minutes += entry.focusMinutes || 0;
+                                watered += entry.watered || 0;
+                                if ((entry.watered || 0) >= 3) goalDays++;
                             }
                         }
-                        const label = `${String(startOfWeek.getDate()).padStart(2, '0')}/${String(startOfWeek.getMonth() + 1).padStart(2, '0')}`;
-                        buckets.push({
+
+                        const label = `${String(weekStart.getDate()).padStart(2, '0')}/${String(weekStart.getMonth() + 1).padStart(2, '0')}`;
+                        series.push({
                             label,
-                            tooltipTitle: `Tuần từ ${label}`,
-                            minutes: sumMins,
-                            watered: sumWater,
-                            pomos: sumPomos,
+                            minutes,
+                            watered,
                             metGoal: goalDays >= 4
                         });
                     }
-                    return buckets;
+                    return series;
                 }
 
                 if (this.selectedPeriod === 'month') {
-                    // 12 tháng trong năm hiện tại
-                    const year = today.getFullYear();
-                    const buckets = [];
-                    for (let m = 0; m < 12; m++) {
-                        const prefix = `${year}-${String(m + 1).padStart(2, '0')}-`;
-                        let sumMins = 0, sumWater = 0, sumPomos = 0, goalDays = 0;
+                    const series = [];
+                    for (let m = 11; m >= 0; m--) {
+                        const target = new Date(now.getFullYear(), now.getMonth() - m, 1);
+                        const prefix = `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}`;
+                        let minutes = 0;
+                        let watered = 0;
+                        let goalDays = 0;
 
                         Object.keys(history).forEach(k => {
                             if (k.startsWith(prefix)) {
-                                const rec = history[k];
-                                sumMins += rec.focusMinutes || 0;
-                                sumWater += rec.watered || 0;
-                                sumPomos += rec.pomos || 0;
-                                if ((rec.watered || 0) >= 3) goalDays++;
+                                const entry = history[k];
+                                minutes += entry.focusMinutes || 0;
+                                watered += entry.watered || 0;
+                                if ((entry.watered || 0) >= 3) goalDays++;
                             }
                         });
 
-                        buckets.push({
-                            label: `T${m + 1}`,
-                            tooltipTitle: `Tháng ${m + 1}/${year}`,
-                            minutes: sumMins,
-                            watered: sumWater,
-                            pomos: sumPomos,
-                            metGoal: goalDays >= 10
+                        series.push({
+                            label: `T${target.getMonth() + 1}`,
+                            minutes,
+                            watered,
+                            metGoal: goalDays >= 15
                         });
                     }
-                    return buckets;
+                    return series;
                 }
 
-                // 'year': Tổng hợp theo từng năm có dữ liệu (tối thiểu hiển thị 3 năm gần nhất)
-                const currentYear = today.getFullYear();
-                const yearSet = new Set([currentYear - 2, currentYear - 1, currentYear]);
+                // Theo năm
+                const currentYear = now.getFullYear();
+                const yearsSet = new Set([currentYear - 2, currentYear - 1, currentYear]);
                 Object.keys(history).forEach(k => {
                     const y = Number(k.split('-')[0]);
-                    if (!isNaN(y)) yearSet.add(y);
+                    if (!isNaN(y)) yearsSet.add(y);
                 });
-                const sortedYears = Array.from(yearSet).sort((a, b) => a - b);
 
-                return sortedYears.map(y => {
-                    const prefix = `${y}-`;
-                    let sumMins = 0, sumWater = 0, sumPomos = 0, goalDays = 0;
+                return Array.from(yearsSet).sort().map(year => {
+                    const prefix = `${year}-`;
+                    let minutes = 0;
+                    let watered = 0;
+                    let goalDays = 0;
+
                     Object.keys(history).forEach(k => {
                         if (k.startsWith(prefix)) {
-                            const rec = history[k];
-                            sumMins += rec.focusMinutes || 0;
-                            sumWater += rec.watered || 0;
-                            sumPomos += rec.pomos || 0;
-                            if ((rec.watered || 0) >= 3) goalDays++;
+                            const entry = history[k];
+                            minutes += entry.focusMinutes || 0;
+                            watered += entry.watered || 0;
+                            if ((entry.watered || 0) >= 3) goalDays++;
                         }
                     });
+
                     return {
-                        label: `${y}`,
-                        tooltipTitle: `Năm ${y}`,
-                        minutes: sumMins,
-                        watered: sumWater,
-                        pomos: sumPomos,
-                        metGoal: goalDays >= 30
+                        label: String(year),
+                        minutes,
+                        watered,
+                        metGoal: goalDays >= 100
                     };
                 });
             }
 
-            renderChart() {
+            renderBarChart(history) {
                 const container = document.getElementById('barChartContainer');
-                const buckets = this._buildChartBuckets();
-                const maxMins = Math.max(25, ...buckets.map(b => b.minutes));
+                if (!container) return;
 
-                const subtitleMap = {
-                    day7: 'Chi tiết 7 ngày gần nhất — giữ cột xanh đậm mỗi ngày với ≥ 3 bình nước',
-                    day14: 'Nhịp độ 14 ngày gần nhất giúp theo dõi sự ổn định thói quen',
-                    week: 'Tổng hợp theo từng tuần trong 12 tuần qua',
-                    month: `Tổng hợp 12 tháng trong năm ${new Date().getFullYear()}`,
-                    year: 'Hành trình tích lũy dài hạn qua từng năm'
-                };
-                document.getElementById('chartPeriodSubtitle').textContent = subtitleMap[this.selectedPeriod] || '';
+                const data = this.buildSeriesData(history);
+                const maxMinutes = Math.max(25, ...data.map(d => d.minutes));
 
-                container.innerHTML = buckets.map(b => {
-                    const heightPct = b.minutes > 0 ? Math.max(8, Math.round((b.minutes / maxMins) * 100)) : 3;
-                    const barColor = b.minutes === 0
+                container.innerHTML = data.map(item => {
+                    const heightPct = item.minutes > 0 ? Math.max(10, Math.round((item.minutes / maxMinutes) * 140)) : 4;
+                    const barColor = item.minutes === 0
                         ? 'bg-stone-200/80'
-                        : (b.metGoal ? 'bg-sage hover:bg-sage-dark' : 'bg-sage-soft/80 hover:bg-sage');
+                        : item.metGoal ? 'bg-sage' : 'bg-sage-soft/80';
 
                     return `
-                        <div class="flex-1 min-w-[28px] flex flex-col items-center gap-1.5 group">
+                        <div class="flex-1 min-w-[34px] flex flex-col items-center justify-end gap-1.5 group">
                             <div class="text-[10px] font-semibold text-charcoal/70 opacity-85 group-hover:opacity-100 tabular-nums">
-                                ${b.minutes > 0 ? `${b.minutes}p` : ''}
+                                ${item.minutes > 0 ? item.minutes + 'p' : ''}
                             </div>
-                            <div class="w-full h-36 flex items-end justify-center relative">
-                                <div class="w-full max-w-[34px] ${barColor} rounded-t-xl transition-all duration-300 relative cursor-pointer"
-                                     style="height: ${heightPct}%"
-                                     title="${b.tooltipTitle}: ${b.minutes} phút (${b.pomos} phiên) • ${b.watered} bình nước">
-                                </div>
+                            <div class="w-full max-w-[34px] rounded-t-xl ${barColor} transition-all duration-300 group-hover:brightness-95 relative" style="height: ${heightPct}px" title="${item.label}: ${item.minutes} phút • ${item.watered} bình nước"></div>
+                            <div class="flex items-center gap-0.5 text-[10px] text-sky-700 font-semibold">
+                                <span>${item.watered}</span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-sky-500 inline-block"></span>
                             </div>
-                            <div class="flex items-center gap-0.5 text-[10px] font-semibold text-sky-600 h-3.5">
-                                ${b.watered > 0 ? `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span><span>${b.watered}</span>` : ''}
-                            </div>
-                            <div class="text-[10px] sm:text-[11px] font-medium text-charcoal/65 whitespace-nowrap">
-                                ${b.label}
-                            </div>
+                            <div class="text-[10px] sm:text-[11px] font-medium text-charcoal/65 whitespace-nowrap">${item.label}</div>
                         </div>
                     `;
                 }).join('');
             }
 
-            /**
-             * Vẽ bản đồ nhiệt 365 ngày gần nhất (53 cột tuần x 7 hàng ngày)
-             */
-            renderHeatmap() {
+            renderHeatmap(history) {
                 const grid = document.getElementById('heatmapGrid');
-                const history = this.app.state.dailyHistory || {};
+                const detailLabel = document.getElementById('heatmapHoverValue');
+                if (!grid) return;
+
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
+                const totalDays = 364;
+                const cells = [];
 
-                // Bắt đầu từ 364 ngày trước, lùi về Thứ 2 đầu tuần để căn thẳng hàng
-                const startDate = new Date(today);
-                startDate.setDate(today.getDate() - 364);
-                const startDay = startDate.getDay() === 0 ? 7 : startDate.getDay();
-                startDate.setDate(startDate.getDate() - (startDay - 1));
+                for (let i = totalDays; i >= 0; i--) {
+                    const d = new Date(today);
+                    d.setDate(today.getDate() - i);
+                    const key = DateUtils.getTodayKey(d);
+                    const entry = history[key] || { watered: 0, focusMinutes: 0, pomos: 0 };
+                    const watered = entry.watered || 0;
 
-                const cellsHtml = [];
-                const cursor = new Date(startDate);
+                    let colorClass = 'bg-stone-200/80';
+                    if (watered >= 4) colorClass = 'bg-sage-dark';
+                    else if (watered === 3) colorClass = 'bg-sage-soft';
+                    else if (watered > 0) colorClass = 'bg-amber-300/85';
 
-                while (cursor <= today) {
-                    const key = this._toDateKey(cursor);
-                    const rec = history[key];
-                    const watered = rec ? (rec.watered || 0) : 0;
-                    const mins = rec ? (rec.focusMinutes || 0) : 0;
-                    const pomos = rec ? (rec.pomos || 0) : 0;
+                    const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+                    const infoText = `${dateStr}: ${entry.focusMinutes || 0} phút (${watered} bình nước)`;
 
-                    let colorClass = 'bg-stone-200/70';
-                    let statusText = 'Chưa có dữ liệu';
-                    if (watered >= 4) {
-                        colorClass = 'bg-sage-dark';
-                        statusText = 'Tươi tốt rực rỡ';
-                    } else if (watered === 3) {
-                        colorClass = 'bg-sage';
-                        statusText = 'Đạt chuẩn 3 bình';
-                    } else if (watered > 0 || pomos > 0) {
-                        colorClass = 'bg-amber-300/85';
-                        statusText = 'Chưa đủ 3 bình';
-                    }
-
-                    const displayDate = `${String(cursor.getDate()).padStart(2, '0')}/${String(cursor.getMonth() + 1).padStart(2, '0')}/${cursor.getFullYear()}`;
-                    const detailStr = `${displayDate}: ${mins} phút (${pomos} phiên) • ${watered} bình (${statusText})`;
-
-                    cellsHtml.push(`
-                        <div class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-[3px] ${colorClass} hover:ring-2 hover:ring-charcoal/40 transition cursor-pointer heatmap-cell"
-                             data-detail="${detailStr}"
-                             title="${detailStr}">
-                        </div>
+                    cells.push(`
+                        <button type="button"
+                            class="w-3 h-3 rounded-xs ${colorClass} hover:ring-2 hover:ring-charcoal/40 transition-all focus:outline-none"
+                            data-info="${infoText}"
+                            aria-label="${infoText}">
+                        </button>
                     `);
-
-                    cursor.setDate(cursor.getDate() + 1);
                 }
 
-                grid.innerHTML = cellsHtml.join('');
-
-                grid.querySelectorAll('.heatmap-cell').forEach(cell => {
-                    cell.addEventListener('mouseenter', () => {
-                        document.getElementById('heatmapHoverValue').textContent = cell.dataset.detail;
-                    });
-                    cell.addEventListener('click', () => {
-                        document.getElementById('heatmapHoverValue').textContent = cell.dataset.detail;
-                    });
+                grid.innerHTML = cells.join('');
+                grid.querySelectorAll('button').forEach(btn => {
+                    const showInfo = () => {
+                        if (detailLabel) detailLabel.textContent = btn.dataset.info;
+                    };
+                    btn.addEventListener('mouseenter', showInfo);
+                    btn.addEventListener('click', showInfo);
                 });
             }
 
-            /**
-             * Hiển thị dòng thời gian 4 cột mốc tiến hóa của cây
-             */
-            renderMilestones() {
+            renderMilestones(state) {
                 const container = document.getElementById('milestonesTimeline');
-                const gp = this.app.state.growthPoints;
-                const currentLevel = PlantRenderer.getStageInfo(gp).level;
-                const milestonesDates = this.app.state.stageMilestones || {};
+                if (!container) return;
 
+                const currentPoints = state.growthPoints || 0;
+                const unlockedDates = state.stageMilestones || {};
                 const stages = [
-                    { level: 1, name: 'Hạt mầm (Mầm Xanh Non Nớt)', req: 'Khởi đầu hành trình (0+ điểm)', minPoints: 0 },
-                    { level: 2, name: 'Cây non (Cây Xô Thơm Nhỏ)', req: 'Tích lũy 6 điểm sinh trưởng', minPoints: 6 },
-                    { level: 3, name: 'Cây trưởng thành (Tán Rộng)', req: 'Tích lũy 15 điểm sinh trưởng', minPoints: 15 },
-                    { level: 4, name: 'Cây cổ thụ nở hoa rực rỡ', req: 'Tích lũy 30 điểm sinh trưởng', minPoints: 30 }
+                    { stage: 1, title: 'Giai đoạn 1 • Hạt mầm', req: 0, desc: 'Khởi đầu hành trình tập trung mỗi ngày.' },
+                    { stage: 2, title: 'Giai đoạn 2 • Cây non', req: 3, desc: 'Tích lũy 3 điểm sinh trưởng từ việc tưới cây.' },
+                    { stage: 3, title: 'Giai đoạn 3 • Cây trưởng thành', req: 9, desc: 'Tán lá xum xuê qua những ngày kiên trì.' },
+                    { stage: 4, title: 'Giai đoạn 4 • Cổ thụ nở hoa', req: 18, desc: 'Đỉnh cao tập trung bền bỉ và kỷ luật.' }
                 ];
 
-                container.innerHTML = stages.map(st => {
-                    const unlocked = currentLevel >= st.level;
-                    const achievedDateKey = milestonesDates[st.level];
-                    let dateBadge = 'Chưa mở khóa';
-
-                    if (unlocked) {
-                        if (achievedDateKey) {
-                            const [y, m, d] = achievedDateKey.split('-');
-                            dateBadge = `Đạt được: ${d}/${m}/${y}`;
-                        } else {
-                            dateBadge = 'Đã đạt được';
-                        }
-                    } else {
-                        const remain = Math.max(0, st.minPoints - gp);
-                        dateBadge = `Còn ${remain} điểm nữa`;
-                    }
+                container.innerHTML = stages.map(item => {
+                    const isUnlocked = currentPoints >= item.req;
+                    const dateKey = unlockedDates[item.stage];
+                    const dateText = dateKey ? `Đạt được: ${dateKey.split('-').reverse().join('/')}` : `Cần ${item.req} điểm sinh trưởng`;
 
                     return `
                         <div class="relative pl-9 flex items-start justify-between gap-2">
-                            <span class="absolute left-0 top-0.5 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 ${unlocked ? 'bg-sage text-white border-sage-light' : 'bg-cream text-charcoal/45 border-stone-200'}">
-                                ${unlocked ? '✓' : st.level}
+                            <span class="absolute left-1.5 top-1 w-4 h-4 rounded-full border-2 ${isUnlocked ? 'bg-sage border-sage text-white' : 'bg-white border-stone-300'} flex items-center justify-center">
+                                ${isUnlocked ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ''}
                             </span>
                             <div>
-                                <div class="text-xs sm:text-sm font-bold ${unlocked ? 'text-charcoal' : 'text-charcoal/55'}">${st.name}</div>
-                                <div class="text-[11px] text-charcoal/50">${st.req}</div>
+                                <div class="text-xs sm:text-sm font-bold ${isUnlocked ? 'text-charcoal' : 'text-charcoal/50'}">${item.title}</div>
+                                <div class="text-[11px] text-charcoal/55 mt-0.5">${item.desc}</div>
                             </div>
-                            <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0 ${unlocked ? 'bg-sage-light text-sage-dark' : 'bg-stone-100 text-charcoal/50'}">
-                                ${dateBadge}
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${isUnlocked ? 'bg-sage-light text-sage-dark' : 'bg-stone-100 text-charcoal/50'}">
+                                ${dateText}
                             </span>
                         </div>
                     `;
@@ -1607,52 +1603,35 @@
         }
 
         // ----------------------------------------------------------------------------
-        // 6. BỘ ĐIỀU KHIỂN CHÍNH (APP CONTROLLER)
+        // 6. BỘ ĐIỀU KHIỂN TRUNG TÂM ỨNG DỤNG (FOCUS PLANT APP)
         // ----------------------------------------------------------------------------
         class FocusPlantApp {
             constructor() {
                 this.state = StorageManager.load();
                 this.sound = new SoundEngine();
-                this.renderer = new PlantRenderer(document.getElementById('plantCanvas'));
-                this.dashboard = new JourneyDashboard(this);
-                this.activeTab = 'garden'; // 'garden' | 'dashboard'
+                this.plant = new PlantRenderer(
+                    document.getElementById('plantCanvas'),
+                    document.getElementById('canvasContainer')
+                );
+                this.dashboard = new DashboardRenderer();
 
-                // Trạng thái đồng hồ Pomodoro (không lưu chạy ngầm giữa các lần tắt tab để tránh nhảy giờ đột ngột)
-                this.currentMode = 'focus'; // 'focus' | 'shortBreak' | 'longBreak'
+                this.timerMode = 'focus';
                 this.remainingSeconds = this.state.settings.focusDuration;
-                this.totalModeSeconds = this.state.settings.focusDuration;
                 this.isRunning = false;
                 this.timerInterval = null;
-                this.lastTickTimestamp = null;
+                this.endTimestamp = null;
 
-                // Kiểm tra qua ngày thực tế ngay khi khởi động
-                this.evaluateDailyTransition(true);
-                this._syncTodayHistoryRecord();
+                this.evaluateDailyRollover(true);
+                this.sound.setVolume(this.state.settings.volume);
 
-                // Khởi tạo giao diện & sự kiện
                 this.bindEvents();
-                this.syncSoundSettingsUI();
-                this.updateUI();
-
-                // Kiểm tra định kỳ mỗi 30 giây phòng trường hợp người dùng mở tab xuyên qua 00:00 đêm
-                setInterval(() => this.evaluateDailyTransition(false), 30000);
-
-                // Bắt đầu vòng lặp vẽ 60fps
-                const loop = () => {
-                    this.renderer.render(this.state);
-                    requestAnimationFrame(loop);
-                };
-                requestAnimationFrame(loop);
+                this.updateAllUI();
+                this.startRenderLoop();
             }
 
-            /**
-             * Đồng bộ bản ghi lịch sử ngày hôm nay trong dailyHistory và cột mốc tiến hóa
-             */
-            _syncTodayHistoryRecord() {
-                const today = DateUtils.getTodayKey();
-                if (!this.state.dailyHistory) this.state.dailyHistory = {};
-                if (!this.state.dailyHistory[today]) {
-                    this.state.dailyHistory[today] = {
+            ensureHistoryEntry(dateKey) {
+                if (!this.state.dailyHistory[dateKey]) {
+                    this.state.dailyHistory[dateKey] = {
                         pomos: 0,
                         focusMinutes: 0,
                         watered: 0,
@@ -1660,132 +1639,119 @@
                         wilted: false
                     };
                 }
-                const rec = this.state.dailyHistory[today];
-                rec.watered = this.state.wateredToday;
-                rec.metGoal = this.state.wateredToday >= 3;
-                rec.wilted = this.state.isWilted;
-
-                // Kiểm tra & lưu ngày đạt cột mốc cấp độ cây mới
-                const currentLevel = PlantRenderer.getStageInfo(this.state.growthPoints).level;
-                if (!this.state.stageMilestones) this.state.stageMilestones = {};
-                for (let lv = 1; lv <= currentLevel; lv++) {
-                    if (!this.state.stageMilestones[lv]) {
-                        this.state.stageMilestones[lv] = today;
-                    }
-                }
+                return this.state.dailyHistory[dateKey];
             }
 
-            /**
-             * Chuyển đổi qua lại giữa Khu vườn và Dashboard Hành trình
-             */
-            switchMainView(viewName) {
-                this.activeTab = viewName;
-                const gardenView = document.getElementById('gardenView');
-                const dashboardView = document.getElementById('dashboardView');
-                const navGardenBtn = document.getElementById('navGardenBtn');
-                const navDashboardBtn = document.getElementById('navDashboardBtn');
+            evaluateDailyRollover(isInitialLoad = false) {
+                const todayKey = DateUtils.getTodayKey();
+                const lastKey = this.state.lastActiveDate;
 
-                this.sound.playClick();
-
-                if (viewName === 'dashboard') {
-                    gardenView.classList.add('hidden');
-                    dashboardView.classList.remove('hidden');
-                    dashboardView.classList.add('flex');
-
-                    navDashboardBtn.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-sage text-white shadow-xs transition-all flex items-center justify-center gap-1.5';
-                    navGardenBtn.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-charcoal/70 hover:text-charcoal transition-all flex items-center justify-center gap-1.5';
-
-                    this.dashboard.renderAll();
-                } else {
-                    dashboardView.classList.add('hidden');
-                    dashboardView.classList.remove('flex');
-                    gardenView.classList.remove('hidden');
-
-                    navGardenBtn.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-sage text-white shadow-xs transition-all flex items-center justify-center gap-1.5';
-                    navDashboardBtn.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-charcoal/70 hover:text-charcoal transition-all flex items-center justify-center gap-1.5';
-
-                    this.renderer.resize();
+                if (!lastKey) {
+                    this.state.lastActiveDate = todayKey;
+                    this.ensureHistoryEntry(todayKey);
+                    StorageManager.save(this.state);
+                    return;
                 }
-            }
 
-            /**
-             * Kiểm tra quy tắc ngày thực tế:
-             * - Nếu sang ngày mới: đánh giá ngày cũ đã tưới đủ 3 bình chưa.
-             * - Nếu thiếu (< 3 bình) hoặc bỏ lỡ >= 2 ngày -> cây héo (isWilted = true), reset streak.
-             */
-            evaluateDailyTransition(isInitialLoad) {
-                const today = DateUtils.getTodayKey();
-                const lastDate = this.state.lastActiveDate;
-                const diffDays = DateUtils.getDaysDifference(lastDate, today);
-
+                const diffDays = DateUtils.getDaysDifference(lastKey, todayKey);
                 if (diffDays > 0) {
-                    const yesterdayWatered = this.state.wateredToday;
+                    const lastHistory = this.ensureHistoryEntry(lastKey);
+                    const metYesterday = this.state.wateredToday >= 3 || lastHistory.metGoal;
 
-                    // Chốt trạng thái ngày cũ vào lịch sử trước khi sang ngày mới
-                    if (lastDate && this.state.dailyHistory[lastDate]) {
-                        this.state.dailyHistory[lastDate].watered = yesterdayWatered;
-                        this.state.dailyHistory[lastDate].metGoal = yesterdayWatered >= 3;
-                        this.state.dailyHistory[lastDate].wilted = yesterdayWatered < 3;
-                    }
-
-                    if (diffDays === 1 && yesterdayWatered >= 3) {
-                        // Hôm qua chăm sóc đầy đủ -> Cây tiếp tục tươi tốt
-                        this.state.isWilted = false;
-                        if (!isInitialLoad) {
-                            this.showToast('Ngày mới bắt đầu! Cây của bạn vẫn rất xanh tươi.', 'success');
-                        }
-                    } else {
-                        // Hôm qua tưới dưới 3 bình hoặc đã bỏ lỡ nhiều ngày -> Cây bị héo
+                    if (diffDays > 1 || !metYesterday) {
                         this.state.isWilted = true;
                         this.state.streak = 0;
                         if (isInitialLoad) {
                             setTimeout(() => {
-                                this.showToast('Cây đang bị héo do ngày trước chưa tưới đủ 3 bình nước. Hãy tưới đủ 3 bình hôm nay để hồi phục nhé!', 'warning');
+                                this.showToast('Ngày qua cây chưa được tưới đủ 3 bình nước nên hơi héo. Hãy tưới bù hôm nay nhé!', 'warning');
                             }, 600);
-                        } else {
-                            this.showToast('Sang ngày mới! Cây bị héo vì hôm qua chưa tưới đủ 3 bình nước.', 'warning');
                         }
                     }
 
-                    // Đặt lại bộ đếm tưới nước cho ngày mới
+                    this.state.lastActiveDate = todayKey;
                     this.state.wateredToday = 0;
                     this.state.dailyGoalMetToday = false;
-                    this.state.lastActiveDate = today;
-                    this._syncTodayHistoryRecord();
+                    this.ensureHistoryEntry(todayKey);
                     StorageManager.save(this.state);
-                    this.updateUI();
-                    if (this.activeTab === 'dashboard') this.dashboard.renderAll();
+                } else {
+                    this.ensureHistoryEntry(todayKey);
                 }
             }
 
-            /**
-             * Chuyển chế độ Pomodoro (Tập trung / Nghỉ ngắn / Nghỉ dài)
-             */
-            switchMode(mode) {
-                if (this.isRunning) {
-                    this.pauseTimer();
+            showToast(message, type = 'info') {
+                const container = document.getElementById('toastContainer');
+                if (!container) return;
+
+                const colors = {
+                    info: 'bg-charcoal text-white border-charcoal',
+                    success: 'bg-sage-dark text-white border-sage',
+                    warning: 'bg-amber-800 text-amber-50 border-amber-700'
+                };
+
+                const toast = document.createElement('div');
+                toast.className = `toast-enter pointer-events-auto rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium shadow-lg border ${colors[type] || colors.info}`;
+                toast.textContent = message;
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(8px)';
+                    toast.style.transition = 'all 0.25s ease';
+                    setTimeout(() => toast.remove(), 260);
+                }, 3800);
+            }
+
+            switchMainTab(tab) {
+                const gardenView = document.getElementById('gardenView');
+                const dashboardView = document.getElementById('dashboardView');
+                const gardenBtn = document.getElementById('navGardenBtn');
+                const dashBtn = document.getElementById('navDashboardBtn');
+
+                if (tab === 'garden') {
+                    gardenView.classList.remove('hidden');
+                    gardenView.classList.add('grid');
+                    dashboardView.classList.add('hidden');
+                    dashboardView.classList.remove('flex');
+
+                    gardenBtn.className = 'flex-1 sm:flex-initial min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage text-white shadow-xs transition-all flex items-center justify-center gap-1.5';
+                    dashBtn.className = 'flex-1 sm:flex-initial min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-charcoal/70 hover:text-charcoal transition-all flex items-center justify-center gap-1.5';
+                    this.plant.resize();
+                } else {
+                    gardenView.classList.add('hidden');
+                    gardenView.classList.remove('grid');
+                    dashboardView.classList.remove('hidden');
+                    dashboardView.classList.add('flex');
+
+                    dashBtn.className = 'flex-1 sm:flex-initial min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage text-white shadow-xs transition-all flex items-center justify-center gap-1.5';
+                    gardenBtn.className = 'flex-1 sm:flex-initial min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-charcoal/70 hover:text-charcoal transition-all flex items-center justify-center gap-1.5';
+                    this.dashboard.render(this.state);
                 }
-                this.currentMode = mode;
+            }
+
+            setTimerMode(mode) {
+                this.pauseTimer();
+                this.timerMode = mode;
 
                 if (mode === 'focus') {
-                    this.totalModeSeconds = this.state.settings.focusDuration;
+                    this.remainingSeconds = this.state.settings.focusDuration;
                 } else if (mode === 'shortBreak') {
-                    this.totalModeSeconds = this.state.settings.shortBreakDuration;
+                    this.remainingSeconds = this.state.settings.shortBreakDuration;
                 } else {
-                    this.totalModeSeconds = this.state.settings.longBreakDuration;
+                    this.remainingSeconds = this.state.settings.longBreakDuration;
                 }
 
-                this.remainingSeconds = this.totalModeSeconds;
-                this.sound.playClick();
-                this.updateUI();
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    const active = btn.dataset.mode === mode;
+                    btn.className = active
+                        ? 'mode-btn min-h-[38px] py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-sage shadow-xs'
+                        : 'mode-btn min-h-[38px] py-2 px-2 rounded-xl text-xs sm:text-sm font-medium text-charcoal/65 hover:text-charcoal transition-all';
+                });
+
+                this.updateTimerUI();
             }
 
-            toggleStartPause() {
-                // Kích hoạt âm thanh nền nếu người dùng đã chọn kênh trước đó
-                if (this.state.settings.ambientSound !== 'none' && this.sound.currentAmbient === 'none') {
-                    this.sound.setAmbient(this.state.settings.ambientSound);
-                }
-
+            toggleTimer() {
+                this.sound.unlock();
                 if (this.isRunning) {
                     this.pauseTimer();
                 } else {
@@ -1794,32 +1760,33 @@
             }
 
             startTimer() {
-                if (this.isRunning) return;
-                this.sound.playClick();
+                this.evaluateDailyRollover(false);
+                if (this.remainingSeconds <= 0) {
+                    this.setTimerMode(this.timerMode);
+                }
+
                 this.isRunning = true;
-                this.lastTickTimestamp = Date.now();
+                this.endTimestamp = Date.now() + this.remainingSeconds * 1000;
+
+                if (this.state.settings.ambientSound !== 'none') {
+                    this.sound.startAmbient(this.state.settings.ambientSound);
+                }
 
                 this.timerInterval = setInterval(() => {
-                    const now = Date.now();
-                    const elapsed = Math.floor((now - this.lastTickTimestamp) / 1000);
-
-                    if (elapsed >= 1) {
-                        this.lastTickTimestamp += elapsed * 1000;
-                        this.remainingSeconds = Math.max(0, this.remainingSeconds - elapsed);
-
+                    const left = Math.max(0, Math.ceil((this.endTimestamp - Date.now()) / 1000));
+                    if (left !== this.remainingSeconds) {
+                        this.remainingSeconds = left;
                         if (this.state.settings.tickEnabled && this.remainingSeconds > 0) {
                             this.sound.playTick();
                         }
-
-                        this.updateTimerDisplay();
-
-                        if (this.remainingSeconds <= 0) {
-                            this.handleTimerComplete();
-                        }
+                        this.updateTimerUI();
+                    }
+                    if (this.remainingSeconds <= 0) {
+                        this.handleTimerComplete();
                     }
                 }, 250);
 
-                this.updateUI();
+                this.updateTimerUI();
             }
 
             pauseTimer() {
@@ -1828,328 +1795,305 @@
                     clearInterval(this.timerInterval);
                     this.timerInterval = null;
                 }
-                this.sound.playClick();
-                this.updateUI();
+                this.updateTimerUI();
             }
 
             resetTimer() {
                 this.pauseTimer();
-                this.remainingSeconds = this.totalModeSeconds;
-                this.updateUI();
+                this.setTimerMode(this.timerMode);
             }
 
-            /**
-             * Xử lý khi đồng hồ đếm về 00:00
-             */
             handleTimerComplete() {
                 this.pauseTimer();
-                this.sound.playCompletionBell();
+                this.sound.playBell();
+                this.evaluateDailyRollover(false);
 
-                if (this.currentMode === 'focus') {
-                    // Hoàn thành 1 phiên tập trung -> Thưởng +1 bình nước & lưu lịch sử ngày
-                    const earnedMinutes = Math.max(1, Math.round(this.totalModeSeconds / 60));
+                const todayKey = DateUtils.getTodayKey();
+                const todayEntry = this.ensureHistoryEntry(todayKey);
+
+                if (this.timerMode === 'focus') {
+                    const earnedMinutes = Math.max(1, Math.round(this.state.settings.focusDuration / 60));
                     this.state.waterInventory += 1;
                     this.state.totalPomos += 1;
-
-                    this._syncTodayHistoryRecord();
-                    const today = DateUtils.getTodayKey();
-                    this.state.dailyHistory[today].pomos += 1;
-                    this.state.dailyHistory[today].focusMinutes += earnedMinutes;
+                    todayEntry.pomos += 1;
+                    todayEntry.focusMinutes += earnedMinutes;
 
                     StorageManager.save(this.state);
-                    if (this.activeTab === 'dashboard') this.dashboard.renderAll();
-
+                    this.updateAllUI();
                     this.showToast('Hoàn thành phiên tập trung! Bạn nhận được +1 bình nước tưới cây.', 'success');
+                    this.setTimerMode('shortBreak');
                 } else {
-                    this.showToast('Hết giờ nghỉ ngơi! Sẵn sàng cho phiên tập trung tiếp theo nhé.', 'info');
+                    this.showToast('Hết giờ nghỉ ngơi. Sẵn sàng cho phiên tập trung tiếp theo!', 'info');
+                    this.setTimerMode('focus');
                 }
-
-                // Đặt lại đồng hồ về thời lượng chuẩn của chế độ hiện tại
-                this.remainingSeconds = this.totalModeSeconds;
-                this.updateUI();
             }
 
-            /**
-             * Hành động tưới nước cho cây
-             */
             waterPlant() {
-                this.evaluateDailyTransition(false);
+                this.sound.unlock();
+                this.evaluateDailyRollover(false);
 
                 if (this.state.waterInventory <= 0) {
-                    this.showToast('Bạn đã hết bình nước! Hãy hoàn thành thêm phiên Pomodoro để nhận nước nhé.', 'warning');
+                    this.showToast('Bạn chưa có bình nước nào. Hãy hoàn thành 1 phiên Pomodoro để nhận nước nhé!', 'warning');
                     return;
                 }
 
-                // Tiêu tốn 1 bình nước
+                const todayKey = DateUtils.getTodayKey();
+                const todayEntry = this.ensureHistoryEntry(todayKey);
+
                 this.state.waterInventory -= 1;
                 this.state.wateredToday += 1;
+                todayEntry.watered += 1;
 
-                // Phát hiệu ứng âm thanh & hình ảnh
                 this.sound.playWaterSound();
-                this.renderer.triggerWaterEffect();
+                this.plant.triggerWaterEffect();
 
-                // Tính điểm sinh trưởng & hồi phục héo
-                if (this.state.isWilted) {
-                    if (this.state.wateredToday >= 3) {
-                        // Đã tưới đủ 3 bình -> Hồi phục tươi xanh!
-                        this.state.isWilted = false;
-                        this.state.growthPoints += 2;
-                        this.showToast('Tuyệt vời! Cây đã uống đủ 3 bình nước và hồi phục tươi xanh trở lại!', 'success');
-                    } else {
-                        const needed = 3 - this.state.wateredToday;
-                        this.showToast(`Đã tưới nước! Cần thêm ${needed} bình nữa hôm nay để cây hết héo.`, 'info');
-                    }
-                } else {
-                    // Cây đang tươi tốt -> Tăng trưởng mạnh mẽ
-                    this.state.growthPoints += 2;
-                    if (this.state.wateredToday === 3) {
-                        this.showToast('Đạt mục tiêu 3/3 bình nước hôm nay! Cây đang nở hoa rực rỡ.', 'success');
-                    } else if (this.state.wateredToday > 3) {
-                        this.showToast('Cây được chăm sóc thêm nên lớn nhanh hơn (+2 điểm sinh trưởng)!', 'success');
-                    } else {
-                        this.showToast(`Đã tưới cây (${this.state.wateredToday}/3 bình hôm nay).`, 'info');
-                    }
-                }
-
-                // Cập nhật chuỗi ngày (Streak) & kỷ lục khi đạt mốc 3 bình lần đầu trong ngày
+                // Kiểm tra mốc đạt 3 bình nước trong ngày
                 if (this.state.wateredToday >= 3 && !this.state.dailyGoalMetToday) {
                     this.state.dailyGoalMetToday = true;
+                    todayEntry.metGoal = true;
                     this.state.streak += 1;
-                    if (this.state.streak > (this.state.bestStreak || 0)) {
-                        this.state.bestStreak = this.state.streak;
+                    this.state.bestStreak = Math.max(this.state.bestStreak || 0, this.state.streak);
+
+                    if (this.state.isWilted) {
+                        this.state.isWilted = false;
+                        this.showToast('Tuyệt vời! Cây đã uống đủ nước và hồi phục tươi xanh trở lại!', 'success');
+                    } else {
+                        this.state.growthPoints += 1;
+                        this.checkStageMilestone(todayKey);
+                        this.showToast('Đạt mục tiêu 3 bình nước hôm nay! Cây lớn thêm +1 điểm sinh trưởng.', 'success');
                     }
+                } else if (this.state.wateredToday > 3) {
+                    this.state.growthPoints += 1;
+                    this.checkStageMilestone(todayKey);
+                    this.showToast('Cây được chăm sóc thêm! +1 điểm sinh trưởng.', 'success');
+                } else {
+                    const left = 3 - this.state.wateredToday;
+                    this.showToast(`Đã tưới cây! Cần thêm ${left} bình nữa để đạt chuẩn hôm nay.`, 'info');
                 }
 
-                this._syncTodayHistoryRecord();
                 StorageManager.save(this.state);
-                this.updateUI();
-                if (this.activeTab === 'dashboard') this.dashboard.renderAll();
+                this.updateAllUI();
             }
 
-            /**
-             * Cập nhật toàn bộ giao diện DOM theo state hiện tại
-             */
-            updateUI() {
-                // Ngày hiện tại
-                document.getElementById('currentDateLabel').textContent = DateUtils.formatDisplayDate();
-
-                // Chỉ số Header
-                document.getElementById('streakCount').textContent = this.state.streak;
-                document.getElementById('totalPomosCount').textContent = this.state.totalPomos;
-
-                // Nút chuyển chế độ Pomodoro
-                document.querySelectorAll('.mode-btn').forEach(btn => {
-                    const isActive = btn.dataset.mode === this.currentMode;
-                    if (isActive) {
-                        btn.className = 'mode-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-sage shadow-xs';
-                    } else {
-                        btn.className = 'mode-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium text-charcoal/65 hover:text-charcoal transition-all';
-                    }
-                });
-
-                // Trạng thái nút Bắt đầu / Tạm dừng
-                const startText = document.getElementById('startPauseText');
-                const playIcon = document.getElementById('playIcon');
-                const pauseIcon = document.getElementById('pauseIcon');
-                const statusBadge = document.getElementById('timerStatusBadge');
-                const rewardHint = document.getElementById('timerRewardHint');
-
-                if (this.isRunning) {
-                    startText.textContent = 'Tạm dừng';
-                    playIcon.classList.add('hidden');
-                    pauseIcon.classList.remove('hidden');
-                    statusBadge.textContent = this.currentMode === 'focus' ? 'Đang tập trung...' : 'Đang nghỉ ngơi...';
-                    statusBadge.className = 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-sage text-white mb-2';
-                } else {
-                    startText.textContent = 'Bắt đầu';
-                    playIcon.classList.remove('hidden');
-                    pauseIcon.classList.add('hidden');
-                    statusBadge.textContent = this.currentMode === 'focus' ? 'Sẵn sàng tập trung' : 'Thời gian thư giãn';
-                    statusBadge.className = 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-sage-light text-sage-dark mb-2';
-                }
-
-                rewardHint.style.visibility = this.currentMode === 'focus' ? 'visible' : 'hidden';
-
-                this.updateTimerDisplay();
-
-                // Cập nhật thông tin cây & tưới nước
-                const stageInfo = PlantRenderer.getStageInfo(this.state.growthPoints);
-                document.getElementById('plantStageBadge').textContent = `Cấp ${stageInfo.level} • ${stageInfo.name}`;
-                document.getElementById('plantTitle').textContent = stageInfo.title;
-                document.getElementById('growthPointsLabel').textContent = this.state.growthPoints;
-
-                const healthBadge = document.getElementById('plantHealthBadge');
-                const plantSubtitle = document.getElementById('plantSubtitle');
-
-                if (this.state.isWilted) {
-                    healthBadge.textContent = 'Đang bị héo';
-                    healthBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
-                    plantSubtitle.textContent = `Cây đang thiếu nước! Tưới đủ ${Math.max(0, 3 - this.state.wateredToday)} bình nữa hôm nay để hồi phục.`;
-                } else if (this.state.wateredToday >= 3) {
-                    healthBadge.textContent = 'Tươi tốt rực rỡ';
-                    healthBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
-                    plantSubtitle.textContent = 'Hôm nay cây đã uống đủ nước và đang nở hoa rất đẹp!';
-                } else {
-                    healthBadge.textContent = 'Khỏe mạnh';
-                    healthBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700';
-                    plantSubtitle.textContent = `Cần tưới thêm ${3 - this.state.wateredToday} bình nữa hôm nay để duy trì sự tươi tốt.`;
-                }
-
-                // Thanh 3 vạch nước trong ngày
-                document.getElementById('wateredTodayText').textContent = this.state.wateredToday;
-                const slots = document.getElementById('dailyWaterSlots').children;
-                for (let i = 0; i < 3; i++) {
-                    if (i < this.state.wateredToday) {
-                        slots[i].className = 'h-2.5 rounded-full bg-sky-500 transition-colors duration-300';
-                    } else {
-                        slots[i].className = 'h-2.5 rounded-full bg-stone-200 transition-colors duration-300';
-                    }
-                }
-
-                // Kho bình nước & Nút tưới
-                const inv = this.state.waterInventory;
-                document.getElementById('waterInventoryCount').textContent = inv;
-                const waterBtn = document.getElementById('waterPlantBtn');
-                const waterBtnLabel = document.getElementById('waterBtnLabel');
-                const tapHint = document.getElementById('canvasTapHint');
-
-                if (inv > 0) {
-                    waterBtn.disabled = false;
-                    waterBtnLabel.textContent = `Tưới cây (-1 bình)`;
-                    waterBtn.classList.add('animate-soft-pulse');
-                    tapHint.classList.remove('hidden');
-                } else {
-                    waterBtn.disabled = true;
-                    waterBtnLabel.textContent = 'Cần hoàn thành Pomodoro';
-                    waterBtn.classList.remove('animate-soft-pulse');
-                    tapHint.classList.add('hidden');
+            checkStageMilestone(todayKey) {
+                const info = PlantRenderer.getStageInfo(this.state.growthPoints);
+                if (!this.state.stageMilestones[info.stage]) {
+                    this.state.stageMilestones[info.stage] = todayKey;
                 }
             }
 
-            updateTimerDisplay() {
+            updateTimerUI() {
                 const mins = Math.floor(this.remainingSeconds / 60);
                 const secs = this.remainingSeconds % 60;
                 const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
                 document.getElementById('timerDisplay').textContent = formatted;
-                document.title = `${formatted} — Focus Plant`;
+                document.title = this.isRunning ? `${formatted} — Focus Plant` : 'Focus Plant — Pomodoro & Chăm Sóc Cây';
 
-                // Cập nhật vòng tròn SVG (chu vi r=96 -> 2 * PI * 96 ≈ 603.18)
+                const totalDuration = this.timerMode === 'focus'
+                    ? this.state.settings.focusDuration
+                    : this.timerMode === 'shortBreak'
+                        ? this.state.settings.shortBreakDuration
+                        : this.state.settings.longBreakDuration;
+
                 const circumference = 603.18;
-                const ratio = this.totalModeSeconds > 0 ? (this.remainingSeconds / this.totalModeSeconds) : 0;
-                const offset = circumference * (1 - ratio);
+                const progress = totalDuration > 0 ? this.remainingSeconds / totalDuration : 0;
+                const offset = circumference * (1 - progress);
                 const circle = document.getElementById('timerProgressCircle');
                 circle.style.strokeDashoffset = offset;
-                circle.style.stroke = this.currentMode === 'focus' ? '#5E8C6A' : '#8D6E63';
+                circle.style.stroke = this.timerMode === 'focus' ? '#5E8C6A' : '#0284C7';
+
+                const badge = document.getElementById('timerStatusBadge');
+                const hint = document.getElementById('timerRewardHint');
+                if (this.timerMode === 'focus') {
+                    badge.textContent = this.isRunning ? 'Đang tập trung cao độ' : 'Sẵn sàng tập trung';
+                    badge.className = 'text-[11px] sm:text-xs font-medium px-2.5 py-0.5 rounded-full bg-sage-light text-sage-dark mb-1.5 sm:mb-2';
+                    hint.classList.remove('invisible');
+                } else {
+                    badge.textContent = this.isRunning ? 'Đang thư giãn' : 'Thời gian nghỉ ngơi';
+                    badge.className = 'text-[11px] sm:text-xs font-medium px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 mb-1.5 sm:mb-2';
+                    hint.classList.add('invisible');
+                }
+
+                const playIcon = document.getElementById('playIcon');
+                const pauseIcon = document.getElementById('pauseIcon');
+                const btnText = document.getElementById('startPauseText');
+                if (this.isRunning) {
+                    playIcon.classList.add('hidden');
+                    pauseIcon.classList.remove('hidden');
+                    btnText.textContent = 'Tạm dừng';
+                } else {
+                    playIcon.classList.remove('hidden');
+                    pauseIcon.classList.add('hidden');
+                    btnText.textContent = 'Bắt đầu';
+                }
             }
 
-            syncSoundSettingsUI() {
-                const activeSound = this.state.settings.ambientSound;
+            updateAllUI() {
+                document.getElementById('currentDateLabel').textContent = DateUtils.formatDisplayDate();
+                document.getElementById('streakCount').textContent = this.state.streak || 0;
+                document.getElementById('totalPomosCount').textContent = this.state.totalPomos || 0;
+                document.getElementById('growthPointsLabel').textContent = this.state.growthPoints || 0;
+
+                // Cập nhật thông tin cây
+                const stageInfo = PlantRenderer.getStageInfo(this.state.growthPoints || 0);
+                document.getElementById('plantStageBadge').textContent = `Giai đoạn ${stageInfo.stage} • ${stageInfo.name}`;
+                document.getElementById('plantTitle').textContent = stageInfo.title;
+
+                const healthBadge = document.getElementById('plantHealthBadge');
+                const subtitle = document.getElementById('plantSubtitle');
+                if (this.state.isWilted) {
+                    healthBadge.textContent = 'Đang héo (cần 3 bình)';
+                    healthBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+                    subtitle.textContent = 'Cây đang thiếu nước từ hôm qua. Hãy tưới đủ 3 bình hôm nay để hồi phục!';
+                } else {
+                    healthBadge.textContent = this.state.wateredToday >= 3 ? 'Tươi tốt rực rỡ' : 'Đang khỏe mạnh';
+                    healthBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700';
+                    subtitle.textContent = stageInfo.desc;
+                }
+
+                // Thanh tiến độ 3 bình nước trong ngày
+                const wateredToday = this.state.wateredToday || 0;
+                document.getElementById('wateredTodayText').textContent = wateredToday;
+                const slots = document.getElementById('dailyWaterSlots').children;
+                for (let i = 0; i < slots.length; i++) {
+                    slots[i].className = i < wateredToday
+                        ? 'h-2.5 rounded-full bg-sky-500 transition-colors duration-300'
+                        : 'h-2.5 rounded-full bg-stone-200 transition-colors duration-300';
+                }
+
+                // Kho bình nước & nút tưới
+                const inv = this.state.waterInventory || 0;
+                document.getElementById('waterInventoryCount').textContent = inv;
+                const waterBtn = document.getElementById('waterPlantBtn');
+                const tapHint = document.getElementById('canvasTapHint');
+                waterBtn.disabled = inv <= 0;
+                if (inv > 0) {
+                    waterBtn.classList.add('animate-soft-pulse');
+                    tapHint.classList.remove('hidden');
+                } else {
+                    waterBtn.classList.remove('animate-soft-pulse');
+                    tapHint.classList.add('hidden');
+                }
+
+                // Cập nhật UI âm thanh
+                const activeSound = this.state.settings.ambientSound || 'none';
                 document.querySelectorAll('.sound-btn').forEach(btn => {
-                    if (btn.dataset.sound === activeSound) {
-                        btn.className = 'sound-btn p-2.5 rounded-2xl border border-sage bg-sage-light/60 text-sage-dark text-xs font-semibold flex flex-col items-center gap-1.5 transition';
-                    } else {
-                        btn.className = 'sound-btn p-2.5 rounded-2xl border border-stone-200/80 bg-cream/60 hover:bg-cream text-charcoal/75 text-xs font-medium flex flex-col items-center gap-1.5 transition';
-                    }
+                    const isSelected = btn.dataset.sound === activeSound;
+                    btn.className = isSelected
+                        ? 'sound-btn min-h-[58px] p-2.5 rounded-2xl border border-sage bg-sage-light/60 text-sage-dark text-xs font-semibold flex flex-col items-center justify-center gap-1.5 active:scale-95 transition'
+                        : 'sound-btn min-h-[58px] p-2.5 rounded-2xl border border-stone-200/80 bg-cream/60 hover:bg-cream text-charcoal/75 text-xs font-medium flex flex-col items-center justify-center gap-1.5 active:scale-95 transition';
                 });
 
-                const tickIndicator = document.getElementById('tickIndicator');
+                const soundNames = {
+                    none: 'Chế độ yên tĩnh',
+                    rain: 'Đang chọn: Tiếng mưa rơi dịu nhẹ',
+                    nature: 'Đang chọn: Tiếng gió & suối rừng',
+                    synth: 'Đang chọn: Nhạc nền Ambient Synth'
+                };
+                document.getElementById('audioStatusSubtitle').textContent = soundNames[activeSound] || '';
+
                 const tickBtn = document.getElementById('tickToggleBtn');
+                const tickInd = document.getElementById('tickIndicator');
                 if (this.state.settings.tickEnabled) {
-                    tickIndicator.className = 'w-2 h-2 rounded-full bg-sage';
-                    tickBtn.classList.add('border-sage', 'text-sage-dark');
+                    tickBtn.classList.add('border-sage', 'bg-sage-light/50', 'text-sage-dark');
+                    tickInd.className = 'w-2 h-2 rounded-full bg-sage';
                 } else {
-                    tickIndicator.className = 'w-2 h-2 rounded-full bg-stone-300';
-                    tickBtn.classList.remove('border-sage', 'text-sage-dark');
+                    tickBtn.classList.remove('border-sage', 'bg-sage-light/50', 'text-sage-dark');
+                    tickInd.className = 'w-2 h-2 rounded-full bg-stone-300';
                 }
 
-                const volPercent = Math.round(this.state.settings.volume * 100);
-                document.getElementById('volumeSlider').value = volPercent;
-                document.getElementById('volumeValueLabel').textContent = `${volPercent}%`;
-                this.sound.setVolume(this.state.settings.volume);
-            }
+                const volPct = Math.round((this.state.settings.volume ?? 0.6) * 100);
+                document.getElementById('volumeSlider').value = volPct;
+                document.getElementById('volumeValueLabel').textContent = `${volPct}%`;
 
-            showToast(message, type = 'info') {
-                const container = document.getElementById('toastContainer');
-                const toast = document.createElement('div');
-
-                let borderCol = 'border-stone-200';
-                let iconHtml = '';
-                if (type === 'success') {
-                    borderCol = 'border-sage';
-                    iconHtml = '<span class="w-2.5 h-2.5 rounded-full bg-sage shrink-0"></span>';
-                } else if (type === 'warning') {
-                    borderCol = 'border-amber-400';
-                    iconHtml = '<span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>';
-                } else {
-                    borderCol = 'border-sky-300';
-                    iconHtml = '<span class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span>';
-                }
-
-                toast.className = `toast-enter pointer-events-auto bg-white/95 backdrop-blur-md border-l-4 ${borderCol} shadow-lg rounded-2xl px-4 py-3 text-xs sm:text-sm text-charcoal flex items-center gap-3`;
-                toast.innerHTML = `${iconHtml}<span>${message}</span>`;
-
-                container.appendChild(toast);
-
-                setTimeout(() => {
-                    toast.style.opacity = '0';
-                    toast.style.transform = 'translateY(8px)';
-                    toast.style.transition = 'all 0.3s ease';
-                    setTimeout(() => toast.remove(), 300);
-                }, 4200);
+                this.plant.updateState(this.state);
+                this.updateTimerUI();
             }
 
             bindEvents() {
+                // Mở khóa Web Audio trên chạm đầu tiên (quan trọng cho Safari iOS & Chrome Mobile)
+                const unlockHandler = () => {
+                    this.sound.unlock();
+                };
+                ['touchstart', 'pointerdown', 'click'].forEach(evt => {
+                    document.addEventListener(evt, unlockHandler, { passive: true });
+                });
+
+                // Khôi phục âm thanh & kiểm tra qua ngày khi quay lại tab/app trên di động
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) {
+                        this.evaluateDailyRollover(false);
+                        this.updateAllUI();
+                        if (this.state.settings.ambientSound !== 'none') {
+                            this.sound.unlock();
+                        }
+                    }
+                });
+
                 // Chuyển tab Khu vườn / Hành trình
-                document.getElementById('navGardenBtn').addEventListener('click', () => this.switchMainView('garden'));
-                document.getElementById('navDashboardBtn').addEventListener('click', () => this.switchMainView('dashboard'));
+                document.getElementById('navGardenBtn').addEventListener('click', () => this.switchMainTab('garden'));
+                document.getElementById('navDashboardBtn').addEventListener('click', () => this.switchMainTab('dashboard'));
 
-                // Bộ lọc khoảng thời gian trên Dashboard
-                document.querySelectorAll('.period-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        this.sound.playClick();
-                        this.dashboard.setPeriod(btn.dataset.period);
-                    });
-                });
-
-                // Chuyển chế độ Pomodoro
+                // Nút chế độ Pomodoro
                 document.querySelectorAll('.mode-btn').forEach(btn => {
-                    btn.addEventListener('click', () => this.switchMode(btn.dataset.mode));
+                    btn.addEventListener('click', () => this.setTimerMode(btn.dataset.mode));
                 });
 
-                // Bắt đầu / Tạm dừng & Đặt lại
-                document.getElementById('startPauseBtn').addEventListener('click', () => this.toggleStartPause());
+                // Nút Bắt đầu / Tạm dừng / Đặt lại
+                document.getElementById('startPauseBtn').addEventListener('click', () => this.toggleTimer());
                 document.getElementById('resetTimerBtn').addEventListener('click', () => this.resetTimer());
 
-                // Tưới cây qua nút bấm hoặc chạm vào Canvas
+                // Tưới cây qua nút bấm hoặc chạm trực tiếp vào Canvas
                 document.getElementById('waterPlantBtn').addEventListener('click', () => this.waterPlant());
-                document.getElementById('canvasContainer').addEventListener('click', () => this.waterPlant());
+                document.getElementById('canvasContainer').addEventListener('click', () => {
+                    if (this.state.waterInventory > 0) {
+                        this.waterPlant();
+                    } else {
+                        this.showToast('Hoàn thành phiên tập trung để nhận bình nước tưới cây nhé!', 'info');
+                    }
+                });
 
                 // Chọn kênh âm thanh nền
                 document.querySelectorAll('.sound-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
+                        this.sound.unlock();
                         const soundType = btn.dataset.sound;
                         this.state.settings.ambientSound = soundType;
-                        this.sound.setAmbient(soundType);
                         StorageManager.save(this.state);
-                        this.syncSoundSettingsUI();
+                        this.sound.startAmbient(soundType);
+                        this.updateAllUI();
                     });
                 });
 
-                // Bật/Tắt tích tắc
+                // Bật/Tắt tiếng tích tắc
                 document.getElementById('tickToggleBtn').addEventListener('click', () => {
+                    this.sound.unlock();
                     this.state.settings.tickEnabled = !this.state.settings.tickEnabled;
                     if (this.state.settings.tickEnabled) this.sound.playTick();
                     StorageManager.save(this.state);
-                    this.syncSoundSettingsUI();
+                    this.updateAllUI();
                 });
 
                 // Thanh trượt âm lượng
                 document.getElementById('volumeSlider').addEventListener('input', (e) => {
-                    const val = Number(e.target.value) / 100;
-                    this.state.settings.volume = val;
-                    this.sound.setVolume(val);
+                    this.sound.unlock();
+                    const vol = Number(e.target.value) / 100;
+                    this.state.settings.volume = vol;
+                    this.sound.setVolume(vol);
                     document.getElementById('volumeValueLabel').textContent = `${e.target.value}%`;
                     StorageManager.save(this.state);
+                });
+
+                // Bộ lọc biểu đồ trên Dashboard
+                document.querySelectorAll('.period-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.period-btn').forEach(b => {
+                            b.className = 'period-btn px-3 py-1.5 rounded-xl text-xs font-medium text-charcoal/65 hover:text-charcoal transition whitespace-nowrap';
+                        });
+                        btn.className = 'period-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-sage shadow-xs transition whitespace-nowrap';
+                        this.dashboard.setPeriod(btn.dataset.period);
+                        this.dashboard.render(this.state);
+                    });
                 });
 
                 // Modal Cài đặt thời gian
@@ -2169,9 +2113,12 @@
                 document.getElementById('openSettingsBtn').addEventListener('click', openModal);
                 document.getElementById('closeSettingsBtn').addEventListener('click', closeModal);
                 document.getElementById('cancelSettingsBtn').addEventListener('click', closeModal);
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeModal();
+                });
 
                 document.getElementById('saveSettingsBtn').addEventListener('click', () => {
-                    const fMin = Math.max(1, Math.min(180, Number(document.getElementById('focusMinutesInput').value) || 25));
+                    const fMin = Math.max(1, Math.min(120, Number(document.getElementById('focusMinutesInput').value) || 25));
                     const sMin = Math.max(1, Math.min(60, Number(document.getElementById('shortBreakMinutesInput').value) || 5));
                     const lMin = Math.max(1, Math.min(60, Number(document.getElementById('longBreakMinutesInput').value) || 15));
 
@@ -2180,27 +2127,39 @@
                     this.state.settings.longBreakDuration = lMin * 60;
                     StorageManager.save(this.state);
 
-                    this.switchMode(this.currentMode);
+                    this.setTimerMode(this.timerMode);
                     closeModal();
                     this.showToast('Đã lưu cài đặt thời gian Pomodoro.', 'success');
                 });
 
-                // Chế độ thử nghiệm nhanh 10 giây
                 document.getElementById('quickTest10sBtn').addEventListener('click', () => {
                     this.pauseTimer();
-                    this.currentMode = 'focus';
-                    this.totalModeSeconds = 10;
+                    this.timerMode = 'focus';
                     this.remainingSeconds = 10;
+                    this.state.settings.focusDuration = 10;
+                    document.querySelectorAll('.mode-btn').forEach(btn => {
+                        const active = btn.dataset.mode === 'focus';
+                        btn.className = active
+                            ? 'mode-btn min-h-[38px] py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-sage shadow-xs'
+                            : 'mode-btn min-h-[38px] py-2 px-2 rounded-xl text-xs sm:text-sm font-medium text-charcoal/65 hover:text-charcoal transition-all';
+                    });
+                    this.updateTimerUI();
                     closeModal();
-                    this.updateUI();
-                    this.showToast('Đã đặt phiên tập trung thử nghiệm 10 giây!', 'info');
+                    this.showToast('Đã đặt phiên thử nghiệm 10 giây. Bấm Bắt đầu để trải nghiệm!', 'info');
                 });
+            }
+
+            startRenderLoop() {
+                const loop = (now) => {
+                    this.plant.render(now);
+                    requestAnimationFrame(loop);
+                };
+                requestAnimationFrame(loop);
             }
         }
 
-        // Khởi chạy ứng dụng sau khi tải xong DOM
         window.addEventListener('DOMContentLoaded', () => {
-            window.app = new FocusPlantApp();
+            window.focusPlantApp = new FocusPlantApp();
         });
     </script>
 </body>
