@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Plant — Pomodoro & Chăm Sóc Cây</title>
+    <!-- Tải Tailwind CSS và phông chữ Inter / Plus Jakarta Sans -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#F7F6F2',
+                        card: '#FFFFFF',
+                        sage: {
+                            light: '#E6EFE8',
+                            DEFAULT: '#5E8C6A',
+                            soft: '#88B092',
+                            dark: '#43694D'
+                        },
+                        earth: {
+                            light: '#D7CCC8',
+                            DEFAULT: '#8D6E63',
+                            dark: '#5D4037'
+                        },
+                        charcoal: '#2C3531',
+                        wilt: {
+                            light: '#F4ECE1',
+                            DEFAULT: '#C89D54',
+                            dark: '#8C6B32'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F7F6F2;
+            color: #2C3531;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* Thanh cuộn tinh tế */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F7F6F2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5CE;
+            border-radius: 9999px;
+        }
+
+        /* Tùy chỉnh thanh trượt âm lượng */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: #E2E6E1;
+            height: 6px;
+            border-radius: 999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #5E8C6A;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Hiệu ứng nhịp thở nhẹ cho nút hành động chính */
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .animate-soft-pulse {
+            animation: softPulse 2.4s infinite ease-in-out;
+        }
+
+        /* Hiệu ứng Toast thông báo */
+        .toast-enter {
+            animation: slideUpFade 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-sage-light selection:text-sage-dark">
+
+    <!-- Thanh điều hướng & Chỉ số tổng quan trên cùng -->
+    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-sage flex items-center justify-center text-white shadow-sm">
+                <!-- Icon lá tối giản -->
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-charcoal leading-none">Focus Plant</h1>
+                <p class="text-xs text-charcoal/60 mt-1" id="currentDateLabel">Hôm nay</p>
+            </div>
+        </div>
+
+        <!-- Các thẻ chỉ số nhanh -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <!-- Chuỗi ngày liên tiếp -->
+            <div class="bg-white/90 backdrop-blur-sm border border-stone-200/80 rounded-2xl px-3.5 py-2 flex items-center gap-2 shadow-xs" title="Số ngày liên tiếp tưới đủ 3 bình nước">
+                <span class="text-amber-500">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2C12 2 7 7.5 7 13C7 16.5 9.5 19.5 12 20.5C14.5 19.5 17 16.5 17 13C17 7.5 12 2 12 2ZM12 17.5C10.5 17.5 9.5 16 9.5 14.5C9.5 13 12 10 12 10C12 10 14.5 13 14.5 14.5C14.5 16 13.5 17.5 12 17.5Z"/></svg>
+                </span>
+                <div>
+                    <div class="text-[10px] uppercase tracking-wider text-charcoal/50 font-semibold">Chuỗi ngày</div>
+                    <div class="text-sm font-bold text-charcoal leading-tight"><span id="streakCount">0</span> ngày</div>
+                </div>
+            </div>
+
+            <!-- Tổng phiên tập trung -->
+            <div class="bg-white/90 backdrop-blur-sm border border-stone-200/80 rounded-2xl px-3.5 py-2 flex items-center gap-2 shadow-xs" title="Tổng số phiên Pomodoro đã hoàn thành">
+                <span class="text-sage">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+                <div>
+                    <div class="text-[10px] uppercase tracking-wider text-charcoal/50 font-semibold">Đã tập trung</div>
+                    <div class="text-sm font-bold text-charcoal leading-tight"><span id="totalPomosCount">0</span> phiên</div>
+                </div>
+            </div>
+
+            <!-- Nút Cài đặt thời gian -->
+            <button id="openSettingsBtn" class="bg-white hover:bg-stone-50 active:scale-95 transition border border-stone-200/80 rounded-2xl p-2.5 text-charcoal/70 hover:text-charcoal shadow-xs" title="Cài đặt thời gian Pomodoro">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Nội dung chính: Chia 2 cột cân đối trên Desktop, xếp dọc mượt mà trên Mobile -->
+    <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        
+        <!-- CỘT TRÁI: Đồng hồ Pomodoro & Bộ trộn Âm thanh tập trung -->
+        <section class="lg:col-span-5 flex flex-col gap-5">
+            
+            <!-- Thẻ Đồng hồ Pomodoro -->
+            <div class="bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/70 shadow-sm flex flex-col items-center justify-between">
+                
+                <!-- Bộ chuyển đổi chế độ -->
+                <div class="w-full grid grid-cols-3 gap-1.5 bg-cream p-1.5 rounded-2xl">
+                    <button data-mode="focus" class="mode-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-sage shadow-xs">
+                        Tập trung
+                    </button>
+                    <button data-mode="shortBreak" class="mode-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium text-charcoal/65 hover:text-charcoal transition-all">
+                        Nghỉ ngắn
+                    </button>
+                    <button data-mode="longBreak" class="mode-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium text-charcoal/65 hover:text-charcoal transition-all">
+                        Nghỉ dài
+                    </button>
+                </div>
+
+                <!-- Vòng tròn tiến độ SVG & Số đếm ngược -->
+                <div class="relative w-56 h-56 sm:w-64 sm:h-64 my-6 flex items-center justify-center">
+                    <svg class="w-full h-full -rotate-90 transform" viewBox="0 0 220 220">
+                        <!-- Vòng nền -->
+                        <circle cx="110" cy="110" r="96" stroke="#EFF2EE" stroke-width="10" fill="none" />
+                        <!-- Vòng tiến độ -->
+                        <circle id="timerProgressCircle" cx="110" cy="110" r="96" stroke="#5E8C6A" stroke-width="10" stroke-linecap="round" fill="none"
+                                stroke-dasharray="603.18" stroke-dashoffset="0"
+                                class="transition-all duration-300 ease-out" />
+                    </svg>
+                    
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <span id="timerStatusBadge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-sage-light text-sage-dark mb-2">
+                            Sẵn sàng tập trung
+                        </span>
+                        <div id="timerDisplay" class="font-display font-bold text-5xl sm:text-6xl tracking-tight text-charcoal tabular-nums">
+                            25:00
+                        </div>
+                        <p id="timerRewardHint" class="text-xs text-charcoal/55 mt-2 flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 text-sky-500 fill-current" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                            Hoàn thành nhận +1 bình nước
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Các nút điều khiển đồng hồ -->
+                <div class="w-full flex items-center justify-center gap-3">
+                    <button id="startPauseBtn" class="flex-1 max-w-[210px] py-3.5 px-6 rounded-2xl bg-sage hover:bg-sage-dark active:scale-[0.98] text-white font-semibold text-base shadow-sm transition-all flex items-center justify-center gap-2">
+                        <svg id="playIcon" class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                        <svg id="pauseIcon" class="w-5 h-5 fill-current hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                        <span id="startPauseText">Bắt đầu</span>
+                    </button>
+
+                    <button id="resetTimerBtn" class="p-3.5 rounded-2xl bg-cream hover:bg-stone-200/70 active:scale-95 text-charcoal/75 transition-all" title="Đặt lại đồng hồ">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thẻ Âm thanh tập trung (Web Audio API) -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/70 shadow-sm flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-sage-light text-sage-dark flex items-center justify-center">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h2 class="font-display font-bold text-sm text-charcoal">Không gian âm thanh</h2>
+                            <p class="text-[11px] text-charcoal/55">Tổng hợp thời gian thực giúp giữ nhịp tập trung</p>
+                        </div>
+                    </div>
+
+                    <!-- Bật/Tắt tiếng tích tắc -->
+                    <button id="tickToggleBtn" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-stone-200 bg-cream text-charcoal/70 hover:text-charcoal transition flex items-center gap-1.5" title="Bật/tắt tiếng tích tắc mỗi giây khi chạy đồng hồ">
+                        <span id="tickIndicator" class="w-2 h-2 rounded-full bg-stone-300"></span>
+                        Tích tắc
+                    </button>
+                </div>
+
+                <!-- Các kênh âm thanh nền -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button data-sound="none" class="sound-btn p-2.5 rounded-2xl border border-sage bg-sage-light/60 text-sage-dark text-xs font-semibold flex flex-col items-center gap-1.5 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v6a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/></svg>
+                        <span>Yên tĩnh</span>
+                    </button>
+
+                    <button data-sound="rain" class="sound-btn p-2.5 rounded-2xl border border-stone-200/80 bg-cream/60 hover:bg-cream text-charcoal/75 text-xs font-medium flex flex-col items-center gap-1.5 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="16" y1="13" x2="16" y2="21"/><line x1="8" y1="13" x2="8" y2="21"/><line x1="12" y1="15" x2="12" y2="23"/><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>
+                        <span>Mưa rơi</span>
+                    </button>
+
+                    <button data-sound="nature" class="sound-btn p-2.5 rounded-2xl border border-stone-200/80 bg-cream/60 hover:bg-cream text-charcoal/75 text-xs font-medium flex flex-col items-center gap-1.5 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+                        <span>Gió & Suối</span>
+                    </button>
+
+                    <button data-sound="synth" class="sound-btn p-2.5 rounded-2xl border border-stone-200/80 bg-cream/60 hover:bg-cream text-charcoal/75 text-xs font-medium flex flex-col items-center gap-1.5 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span>Ambient</span>
+                    </button>
+                </div>
+
+                <!-- Thanh âm lượng -->
+                <div class="flex items-center gap-3 pt-1">
+                    <svg class="w-4 h-4 text-charcoal/50 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    </svg>
+                    <input id="volumeSlider" type="range" min="0" max="100" value="60" class="w-full" aria-label="Âm lượng tổng">
+                    <span id="volumeValueLabel" class="text-xs font-medium text-charcoal/60 w-9 text-right tabular-nums">60%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- CỘT PHẢI: Khu vườn Minimalist Vector & Chăm sóc cây -->
+        <section class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-7 border border-stone-200/70 shadow-sm flex flex-col justify-between relative overflow-hidden">
+            
+            <!-- Header khu vực cây: Giai đoạn phát triển & Trạng thái sức khỏe -->
+            <div class="flex flex-wrap items-start justify-between gap-3 z-10">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="plantStageBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-sage-light text-sage-dark">
+                            Giai đoạn 1 • Hạt mầm
+                        </span>
+                        <span id="plantHealthBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
+                            Đang tươi tốt
+                        </span>
+                    </div>
+                    <h2 id="plantTitle" class="font-display font-bold text-xl sm:text-2xl text-charcoal mt-2">
+                        Cây Xô Thơm Nhỏ
+                    </h2>
+                    <p id="plantSubtitle" class="text-xs sm:text-sm text-charcoal/60 mt-0.5">
+                        Tưới đủ 3 bình nước mỗi ngày để cây không bị héo và lớn nhanh hơn.
+                    </p>
+                </div>
+
+                <!-- Thanh tiến độ tưới nước trong ngày (0/3 bình) -->
+                <div class="bg-cream rounded-2xl p-3 border border-stone-200/60 min-w-[165px]">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="font-medium text-charcoal/70">Tưới hôm nay</span>
+                        <span class="font-bold text-charcoal"><span id="wateredTodayText">0</span>/3 bình</span>
+                    </div>
+                    <!-- 3 vạch giọt nước trực quan -->
+                    <div class="grid grid-cols-3 gap-1.5" id="dailyWaterSlots">
+                        <div class="h-2.5 rounded-full bg-stone-200 transition-colors duration-300"></div>
+                        <div class="h-2.5 rounded-full bg-stone-200 transition-colors duration-300"></div>
+                        <div class="h-2.5 rounded-full bg-stone-200 transition-colors duration-300"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Khung HTML5 Canvas vẽ cây Vector chuyển động -->
+            <div class="relative w-full flex-1 min-h-[310px] sm:min-h-[370px] my-3 rounded-2xl bg-gradient-to-b from-[#F4F7F3] to-[#EAECE6] border border-stone-200/50 overflow-hidden cursor-pointer select-none" id="canvasContainer" title="Chạm vào cây để tưới nước">
+                <canvas id="plantCanvas" class="w-full h-full block"></canvas>
+                
+                <!-- Gợi ý nhỏ trên Canvas khi có bình nước -->
+                <div id="canvasTapHint" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 bg-white/85 backdrop-blur-xs px-3 py-1 rounded-full text-[11px] font-medium text-sage-dark shadow-xs pointer-events-none">
+                    Chạm vào cây hoặc bấm nút bên dưới để tưới
+                </div>
+            </div>
+
+            <!-- Thanh hành động tưới cây & Kho bình nước -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1 z-10">
+                <!-- Kho bình nước hiện có -->
+                <div class="flex items-center gap-3 bg-sky-50/80 border border-sky-100 rounded-2xl px-4 py-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-600 flex items-center justify-center shrink-0">
+                        <!-- Icon bình tưới / giọt nước -->
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-800/65">Kho bình nước</div>
+                        <div class="text-base font-bold text-sky-950"><span id="waterInventoryCount">0</span> bình nước</div>
+                    </div>
+                </div>
+
+                <!-- Nút Tưới Cây chính -->
+                <button id="waterPlantBtn" class="py-3.5 px-6 rounded-2xl bg-sky-600 hover:bg-sky-700 disabled:bg-stone-200 disabled:text-stone-400 disabled:cursor-not-allowed active:scale-[0.98] text-white font-semibold text-sm sm:text-base shadow-sm transition-all flex items-center justify-center gap-2.5">
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                    </svg>
+                    <span id="waterBtnLabel">Tưới cây (-1 bình)</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Chân trang thông tin ngắn gọn -->
+    <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-3 text-center sm:flex sm:items-center sm:justify-between text-xs text-charcoal/50">
+        <p>Tiến trình được lưu tự động trên trình duyệt theo ngày thực tế.</p>
+        <p class="mt-1 sm:mt-0">Điểm sinh trưởng: <span id="growthPointsLabel" class="font-semibold text-charcoal/75">0</span> điểm</p>
+    </footer>
+
+    <!-- Modal Cài Đặt Thời Gian Pomodoro -->
+    <div id="settingsModal" class="fixed inset-0 z-50 bg-charcoal/40 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-stone-200">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+                <h3 class="font-display font-bold text-lg text-charcoal">Cài đặt thời gian</h3>
+                <button id="closeSettingsBtn" class="p-1.5 rounded-xl hover:bg-stone-100 text-charcoal/60">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="space-y-4 my-5">
+                <div>
+                    <label class="block text-xs font-semibold text-charcoal/70 mb-1.5">Thời gian Tập trung (phút)</label>
+                    <input id="focusMinutesInput" type="number" min="1" max="120" value="25" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-cream/50 text-charcoal font-semibold focus:outline-none focus:border-sage">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-charcoal/70 mb-1.5">Nghỉ ngắn (phút)</label>
+                        <input id="shortBreakMinutesInput" type="number" min="1" max="60" value="5" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-cream/50 text-charcoal font-semibold focus:outline-none focus:border-sage">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-charcoal/70 mb-1.5">Nghỉ dài (phút)</label>
+                        <input id="longBreakMinutesInput" type="number" min="1" max="60" value="15" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-cream/50 text-charcoal font-semibold focus:outline-none focus:border-sage">
+                    </div>
+                </div>
+
+                <!-- Nút thử nghiệm nhanh 10 giây -->
+                <div class="pt-2 border-t border-stone-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-semibold text-charcoal">Chế độ thử nghiệm nhanh</div>
+                            <div class="text-[11px] text-charcoal/55">Đặt phiên tập trung 10 giây để nhận nước ngay</div>
+                        </div>
+                        <button id="quickTest10sBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+                            Thử 10 giây
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5">
+                <button id="cancelSettingsBtn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-charcoal/70 hover:bg-stone-100 transition">Hủy</button>
+                <button id="saveSettingsBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-sage hover:bg-sage-dark text-white transition">Lưu thay đổi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vùng hiển thị thông báo nổi (Toast) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <script>
+        /**
+         * ============================================================================
+         * FOCUS PLANT - ỨNG DỤNG POMODORO & CHĂM SÓC CÂY
+         * Kiến trúc module:
+         * 1. DateUtils: Xử lý chuỗi ngày địa phương chuẩn YYYY-MM-DD và chênh lệch ngày.
+         * 2. StorageManager: Lưu & khôi phục dữ liệu tự động qua localStorage.
+         * 3. SoundEngine: Bộ tổng hợp âm thanh Web Audio API (Mưa, Gió suối, Synth, SFX).
+         * 4. PlantRenderer: Vẽ cây Minimalist Vector chuyển động 60fps trên HTML5 Canvas.
+         * 5. AppController: Điều phối đồng hồ Pomodoro, logic tưới cây & giao diện.
+         * ============================================================================
+         */
+
+        // ----------------------------------------------------------------------------
+        // 1. TIỆN ÍCH NGÀY THỰC TẾ (LOCAL DATE UTILS)
+        // ----------------------------------------------------------------------------
+        const DateUtils = {
+            /**
+             * Lấy chuỗi ngày địa phương hiện tại dạng 'YYYY-MM-DD'
+             */
+            getTodayKey() {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            },
+
+            /**
+             * Tính số ngày chênh lệch giữa 2 chuỗi 'YYYY-MM-DD' (dateB - dateA)
+             */
+            getDaysDifference(dateStrA, dateStrB) {
+                if (!dateStrA || !dateStrB) return 0;
+                const [yA, mA, dA] = dateStrA.split('-').map(Number);
+                const [yB, mB, dB] = dateStrB.split('-').map(Number);
+                const utcA = Date.UTC(yA, mA - 1, dA);
+                const utcB = Date.UTC(yB, mB - 1, dB);
+                return Math.floor((utcB - utcA) / (1000 * 60 * 60 * 24));
+            },
+
+            /**
+             * Định dạng hiển thị ngày tiếng Việt thân thiện
+             */
+            formatDisplayDate() {
+                const now = new Date();
+                return now.toLocaleDateString('vi-VN', {
+                    weekday: 'long',
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+            }
+        };
+
+        // ----------------------------------------------------------------------------
+        // 2. QUẢN LÝ LƯU TRỮ LOCALSTORAGE & QUY TẮC SINH TRƯỞNG THEO NGÀY
+        // ----------------------------------------------------------------------------
+        const STORAGE_KEY = 'focus_plant_save_v1';
+
+        const DEFAULT_STATE = {
+            // Tài nguyên & Cây cối
+            waterInventory: 1,          // Tặng sẵn 1 bình nước khởi đầu để trải nghiệm
+            wateredToday: 0,            // Số bình đã tưới trong ngày hiện tại (mục tiêu >= 3)
+            lastActiveDate: DateUtils.getTodayKey(),
+            growthPoints: 2,            // Điểm tích lũy độ lớn của cây
+            isWilted: false,            // Trạng thái héo nếu hôm qua tưới < 3 bình
+            streak: 0,                  // Chuỗi ngày liên tiếp tưới đủ 3 bình
+            totalPomos: 0,              // Tổng số phiên Pomodoro hoàn thành
+            dailyGoalMetToday: false,   // Đã đạt mốc 3 bình hôm nay chưa
+
+            // Cài đặt Pomodoro (giây)
+            settings: {
+                focusDuration: 25 * 60,
+                shortBreakDuration: 5 * 60,
+                longBreakDuration: 15 * 60,
+                ambientSound: 'none',   // 'none' | 'rain' | 'nature' | 'synth'
+                tickEnabled: false,
+                volume: 0.6
+            }
+        };
+
+        class StorageManager {
+            static load() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) {
+                        const initial = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                        initial.lastActiveDate = DateUtils.getTodayKey();
+                        this.save(initial);
+                        return initial;
+                    }
+                    const parsed = JSON.parse(raw);
+                    // Hợp nhất với DEFAULT_STATE để tránh thiếu trường nếu nâng cấp
+                    const state = {
+                        ...DEFAULT_STATE,
+                        ...parsed,
+                        settings: {
+                            ...DEFAULT_STATE.settings,
+                            ...(parsed.settings || {})
+                        }
+                    };
+                    return state;
+                } catch (err) {
+                    console.error('Lỗi đọc localStorage:', err);
+                    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                }
+            }
+
+            static save(state) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (err) {
+                    console.error('Lỗi lưu localStorage:', err);
+                }
+            }
+        }
+
+        // ----------------------------------------------------------------------------
+        // 3. HỆ THỐNG ÂM THANH TỔNG HỢP WEB AUDIO API
+        // ----------------------------------------------------------------------------
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.ambientGain = null;
+                this.currentAmbient = 'none';
+                this.ambientNodes = [];
+                this.synthInterval = null;
+                this.volume = 0.6;
+            }
+
+            initContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.value = this.volume;
+                    this.masterGain.connect(this.ctx.destination);
+
+                    this.ambientGain = this.ctx.createGain();
+                    this.ambientGain.gain.value = 0.45;
+                    this.ambientGain.connect(this.masterGain);
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            setVolume(val) {
+                this.volume = Math.max(0, Math.min(1, val));
+                if (this.masterGain && this.ctx) {
+                    this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.05);
+                }
+            }
+
+            stopAmbient() {
+                if (this.synthInterval) {
+                    clearInterval(this.synthInterval);
+                    this.synthInterval = null;
+                }
+                this.ambientNodes.forEach(node => {
+                    try {
+                        if (node.stop) node.stop();
+                        if (node.disconnect) node.disconnect();
+                    } catch (e) {}
+                });
+                this.ambientNodes = [];
+            }
+
+            setAmbient(type) {
+                this.currentAmbient = type;
+                if (type === 'none') {
+                    this.stopAmbient();
+                    return;
+                }
+
+                this.initContext();
+                this.stopAmbient();
+
+                if (type === 'rain') {
+                    this._startRainSound();
+                } else if (type === 'nature') {
+                    this._startNatureStreamSound();
+                } else if (type === 'synth') {
+                    this._startAmbientSynth();
+                }
+            }
+
+            /**
+             * Tạo tiếng mưa rơi dịu nhẹ bằng Pink Noise + Bộ lọc thông thấp & hạt mưa lách tách
+             */
+            _startRainSound() {
+                const bufferSize = this.ctx.sampleRate * 3;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+
+                // Thuật toán Paul Kellet tạo Pink Noise ấm áp
+                let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    b0 = 0.99886 * b0 + white * 0.0555179;
+                    b1 = 0.99332 * b1 + white * 0.0750759;
+                    b2 = 0.96900 * b2 + white * 0.1538520;
+                    b3 = 0.86650 * b3 + white * 0.3104856;
+                    b4 = 0.55000 * b4 + white * 0.5329522;
+                    b5 = -0.7616 * b5 - white * 0.0168980;
+                    data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+                    b6 = white * 0.115926;
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                noise.loop = true;
+
+                const lowpass = this.ctx.createBiquadFilter();
+                lowpass.type = 'lowpass';
+                lowpass.frequency.value = 950;
+
+                const highpass = this.ctx.createBiquadFilter();
+                highpass.type = 'highpass';
+                highpass.frequency.value = 180;
+
+                noise.connect(lowpass);
+                lowpass.connect(highpass);
+                highpass.connect(this.ambientGain);
+                noise.start();
+
+                this.ambientNodes.push(noise, lowpass, highpass);
+            }
+
+            /**
+             * Tạo tiếng gió rừng & suối chảy bằng Brown Noise điều biến tần số LFO chậm
+             */
+            _startNatureStreamSound() {
+                const bufferSize = this.ctx.sampleRate * 4;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+
+                let lastOut = 0.0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    data[i] = (lastOut + (0.02 * white)) / 1.02;
+                    lastOut = data[i];
+                    data[i] *= 0.25;
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                noise.loop = true;
+
+                const bandpass = this.ctx.createBiquadFilter();
+                bandpass.type = 'bandpass';
+                bandpass.frequency.value = 420;
+                bandpass.Q.value = 1.4;
+
+                // LFO tạo sóng gió thổi nhẹ qua tán lá
+                const lfo = this.ctx.createOscillator();
+                lfo.type = 'sine';
+                lfo.frequency.value = 0.14; // Chu kỳ ~7 giây
+
+                const lfoGain = this.ctx.createGain();
+                lfoGain.gain.value = 180;
+
+                lfo.connect(lfoGain);
+                lfoGain.connect(bandpass.frequency);
+
+                noise.connect(bandpass);
+                bandpass.connect(this.ambientGain);
+
+                noise.start();
+                lfo.start();
+
+                this.ambientNodes.push(noise, bandpass, lfo, lfoGain);
+            }
+
+            /**
+             * Tạo nhạc nền Ambient Synth Pad trầm ấm chuyển hợp âm êm dịu
+             */
+            _startAmbientSynth() {
+                const chords = [
+                    [261.63, 329.63, 392.00, 493.88], // Cmaj7
+                    [220.00, 261.63, 329.63, 392.00], // Am7
+                    [174.61, 220.00, 261.63, 329.63], // Fmaj7
+                    [196.00, 246.94, 293.66, 392.00]  // G6
+                ];
+                let chordIndex = 0;
+
+                const playChord = () => {
+                    if (this.currentAmbient !== 'synth' || !this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const freqs = chords[chordIndex % chords.length];
+                    chordIndex++;
+
+                    freqs.forEach(freq => {
+                        const osc = this.ctx.createOscillator();
+                        const noteGain = this.ctx.createGain();
+                        const filter = this.ctx.createBiquadFilter();
+
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now);
+
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(550, now);
+
+                        // Envelope mượt mà: Attack 1.8s, Release 3.5s
+                        noteGain.gain.setValueAtTime(0.0001, now);
+                        noteGain.gain.linearRampToValueAtTime(0.06, now + 1.8);
+                        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.8);
+
+                        osc.connect(filter);
+                        filter.connect(noteGain);
+                        noteGain.connect(this.ambientGain);
+
+                        osc.start(now);
+                        osc.stop(now + 6.0);
+                    });
+                };
+
+                playChord();
+                this.synthInterval = setInterval(playChord, 5200);
+            }
+
+            /**
+             * Tiếng tích tắc đồng hồ gỗ trầm nhẹ mỗi giây
+             */
+            playTick() {
+                this.initContext();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(750, now);
+                osc.frequency.exponentialRampToValueAtTime(220, now + 0.035);
+
+                gain.gain.setValueAtTime(0.07, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+
+                osc.start(now);
+                osc.stop(now + 0.045);
+            }
+
+            /**
+             * Tiếng chuông báo hoàn thành phiên Pomodoro ngân vang
+             */
+            playCompletionBell() {
+                this.initContext();
+                const now = this.ctx.currentTime;
+                const harmonics = [523.25, 659.25, 783.99, 1046.50]; // Hợp âm Đô trưởng sáng
+
+                harmonics.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+                    gain.gain.linearRampToValueAtTime(0.16 / (idx * 0.4 + 1), now + idx * 0.12 + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 2.4);
+
+                    osc.connect(gain);
+                    gain.connect(this.masterGain);
+
+                    osc.start(now + idx * 0.12);
+                    osc.stop(now + idx * 0.12 + 2.5);
+                });
+            }
+
+            /**
+             * Hiệu ứng âm thanh tưới nước róc rách vui tươi
+             */
+            playWaterSound() {
+                this.initContext();
+                const now = this.ctx.currentTime;
+                // Chuỗi 4 giọt nước bật tần số đi lên
+                const drops = [420, 560, 680, 840];
+                drops.forEach((baseFreq, i) => {
+                    const start = now + i * 0.085;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(baseFreq, start);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, start + 0.09);
+
+                    gain.gain.setValueAtTime(0.001, start);
+                    gain.gain.linearRampToValueAtTime(0.14, start + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.11);
+
+                    osc.connect(gain);
+                    gain.connect(this.masterGain);
+
+                    osc.start(start);
+                    osc.stop(start + 0.12);
+                });
+            }
+
+            /**
+             * Tiếng bấm nút tối giản
+             */
+            playClick() {
+                this.initContext();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(480, now);
+                osc.frequency.exponentialRampToValueAtTime(280, now + 0.04);
+
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+
+                osc.start(now);
+                osc.stop(now + 0.05);
+            }
+        }
+
+        // ----------------------------------------------------------------------------
+        // 4. BỘ VẼ CÂY MINIMALIST VECTOR TRÊN HTML5 CANVAS (60FPS)
+        // ----------------------------------------------------------------------------
+        class PlantRenderer {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.width = 0;
+                this.height = 0;
+
+                // Biến hoạt ảnh
+                this.time = 0;
+                this.waterDrops = [];       // Các giọt nước rơi khi bấm tưới
+                this.sparkles = [];         // Hạt ánh sáng / phấn hoa bay nhẹ khi cây tươi tốt
+                this.potBounce = 0;         // Độ nảy nhẹ của chậu khi được tưới
+                this.wiltLerp = 0;          // Giá trị chuyển mượt giữa tươi (0) và héo (1)
+
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+            }
+
+            resize() {
+                const rect = this.canvas.parentElement.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                this.width = rect.width;
+                this.height = rect.height;
+                this.canvas.width = Math.floor(this.width * dpr);
+                this.canvas.height = Math.floor(this.height * dpr);
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            /**
+             * Kích hoạt hiệu ứng giọt nước rơi xuống chậu khi người dùng tưới cây
+             */
+            triggerWaterEffect() {
+                this.potBounce = 1.0;
+                const centerX = this.width * 0.5;
+                const topY = this.height * 0.25;
+
+                for (let i = 0; i < 16; i++) {
+                    this.waterDrops.push({
+                        x: centerX + (Math.random() - 0.5) * 90,
+                        y: topY + (Math.random() - 0.5) * 40,
+                        vy: 2.5 + Math.random() * 2.5,
+                        radius: 3 + Math.random() * 3,
+                        alpha: 0.95
+                    });
+                }
+            }
+
+            /**
+             * Xác định thông tin cấp độ phát triển của cây dựa trên growthPoints
+             */
+            static getStageInfo(growthPoints) {
+                if (growthPoints < 6) {
+                    return { level: 1, name: 'Hạt mầm', title: 'Mầm Xanh Non Nớt', progress: growthPoints / 6 };
+                } else if (growthPoints < 15) {
+                    return { level: 2, name: 'Cây non', title: 'Cây Xô Thơm Nhỏ', progress: (growthPoints - 6) / 9 };
+                } else if (growthPoints < 30) {
+                    return { level: 3, name: 'Cây trưởng thành', title: 'Cây Xanh Tán Rộng', progress: (growthPoints - 15) / 15 };
+                } else {
+                    return { level: 4, name: 'Cây cổ thụ nở hoa', title: 'Cổ Thụ Rực Rỡ', progress: 1 };
+                }
+            }
+
+            /**
+             * Vẽ toàn bộ khung cảnh mỗi frame
+             */
+            render(state) {
+                this.time += 0.025;
+                const ctx = this.ctx;
+                const w = this.width;
+                const h = this.height;
+
+                // Chuyển mượt trạng thái héo (0 = tươi, 1 = héo)
+                const targetWilt = state.isWilted ? 1 : 0;
+                this.wiltLerp += (targetWilt - this.wiltLerp) * 0.06;
+
+                // Giảm dần độ nảy chậu
+                if (this.potBounce > 0.001) {
+                    this.potBounce *= 0.88;
+                } else {
+                    this.potBounce = 0;
+                }
+
+                ctx.clearRect(0, 0, w, h);
+
+                // 1. Vẽ vầng ánh sáng mặt trời tối giản ở góc trên
+                this._drawAmbientLight(ctx, w, h, state);
+
+                // 2. Vẽ mặt bàn / nền đất tối giản
+                const groundY = h * 0.84;
+                ctx.fillStyle = '#DFE3D8';
+                ctx.beginPath();
+                ctx.ellipse(w * 0.5, groundY + 12, Math.min(w * 0.34, 150), 14, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Tính toán biến dạng nảy của chậu
+                const scaleX = 1 + Math.sin(this.potBounce * Math.PI) * 0.06;
+                const scaleY = 1 - Math.sin(this.potBounce * Math.PI) * 0.06;
+
+                ctx.save();
+                ctx.translate(w * 0.5, groundY);
+                ctx.scale(scaleX, scaleY);
+
+                // 3. Vẽ thân cây, cành, tán lá và hoa (mọc từ miệng chậu lên)
+                const potHeight = Math.min(h * 0.2, 82);
+                ctx.save();
+                ctx.translate(0, -potHeight + 6);
+                this._drawPlantBody(ctx, h, state);
+                ctx.restore();
+
+                // 4. Vẽ chậu gốm Minimalist Vector
+                this._drawPot(ctx, potHeight, state);
+
+                ctx.restore();
+
+                // 5. Vẽ hạt ánh sáng bay nhẹ khi cây tươi tốt (đặc biệt khi tưới đủ >= 3 bình)
+                this._updateAndDrawSparkles(ctx, w, h, state);
+
+                // 6. Vẽ giọt nước rơi khi bấm tưới
+                this._updateAndDrawWaterDrops(ctx, groundY - potHeight);
+            }
+
+            _drawAmbientLight(ctx, w, h, state) {
+                const sunX = w * 0.82;
+                const sunY = h * 0.18;
+                const pulse = Math.sin(this.time * 0.7) * 6;
+
+                const grad = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 110 + pulse);
+                if (state.isWilted) {
+                    grad.addColorStop(0, 'rgba(232, 207, 162, 0.45)');
+                    grad.addColorStop(1, 'rgba(232, 207, 162, 0)');
+                } else {
+                    grad.addColorStop(0, 'rgba(255, 246, 214, 0.75)');
+                    grad.addColorStop(1, 'rgba(255, 246, 214, 0)');
+                }
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, 120 + pulse, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            _drawPot(ctx, potHeight, state) {
+                const topW = 96;
+                const bottomW = 68;
+                const rimH = 16;
+
+                // Thân chậu hình thang bo góc mềm
+                ctx.fillStyle = '#9C7A6B';
+                ctx.beginPath();
+                ctx.moveTo(-topW / 2 + 4, -potHeight + rimH);
+                ctx.lineTo(topW / 2 - 4, -potHeight + rimH);
+                ctx.lineTo(bottomW / 2, 0);
+                ctx.quadraticCurveTo(0, 5, -bottomW / 2, 0);
+                ctx.closePath();
+                ctx.fill();
+
+                // Mảng bóng đổ bên phải thân chậu tạo chiều sâu vector
+                ctx.fillStyle = 'rgba(62, 42, 35, 0.14)';
+                ctx.beginPath();
+                ctx.moveTo(0, -potHeight + rimH);
+                ctx.lineTo(topW / 2 - 4, -potHeight + rimH);
+                ctx.lineTo(bottomW / 2, 0);
+                ctx.lineTo(0, 2);
+                ctx.closePath();
+                ctx.fill();
+
+                // Vành chậu trên cùng
+                ctx.fillStyle = '#AD8A7B';
+                this._roundRect(ctx, -topW / 2 - 4, -potHeight, topW + 8, rimH, 8);
+                ctx.fill();
+
+                // Màu đất trong chậu (ẩm sẫm nếu đã tưới hôm nay, khô sáng nếu chưa tưới)
+                ctx.fillStyle = state.wateredToday > 0 ? '#5C4338' : '#8C7265';
+                ctx.beginPath();
+                ctx.ellipse(0, -potHeight + 2, topW / 2 - 6, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            _drawPlantBody(ctx, canvasHeight, state) {
+                const gp = state.growthPoints;
+                const stage = PlantRenderer.getStageInfo(gp).level;
+
+                // Chiều cao thân cây tăng mượt theo growthPoints
+                const maxTrunkH = Math.min(canvasHeight * 0.48, 210);
+                const growthRatio = Math.min(1, 0.22 + (gp / 35) * 0.78);
+                const trunkH = maxTrunkH * growthRatio;
+
+                // Góc đung đưa theo gió (khi héo thì rủ nghiêng sang một bên)
+                const windSway = Math.sin(this.time * 1.1) * (0.045 * (1 - this.wiltLerp * 0.6));
+                const wiltBend = this.wiltLerp * 0.36; // Rủ gập xuống khi héo
+                const tipX = Math.sin(windSway + wiltBend) * trunkH * 0.65;
+                const tipY = -trunkH * Math.cos(wiltBend * 0.75);
+
+                // Nội suy màu thân & màu lá giữa tươi và héo
+                const stemColor = this._lerpColor('#557B5E', '#9C824A', this.wiltLerp);
+                const leafMainColor = this._lerpColor('#5E8C6A', '#C89D54', this.wiltLerp);
+                const leafLightColor = this._lerpColor('#88B092', '#DEC07C', this.wiltLerp);
+                const leafDarkColor = this._lerpColor('#43694D', '#A37D3B', this.wiltLerp);
+
+                // Vẽ thân chính bằng đường cong Bezier mượt mà
+                const trunkThickness = Math.min(14, 5 + gp * 0.25);
+                ctx.strokeStyle = stemColor;
+                ctx.lineWidth = trunkThickness;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(tipX * 0.25, -trunkH * 0.5, tipX, tipY);
+                ctx.stroke();
+
+                // Nếu từ giai đoạn 2 trở lên, vẽ thêm cành phụ hai bên
+                if (stage >= 2) {
+                    const leftBranchStart = { x: tipX * 0.28, y: tipY * 0.48 };
+                    const leftDroop = this.wiltLerp * 22;
+                    const leftEnd = {
+                        x: leftBranchStart.x - (28 + stage * 8) + Math.sin(this.time * 1.3) * 3,
+                        y: leftBranchStart.y - (22 + stage * 5) + leftDroop
+                    };
+
+                    ctx.lineWidth = trunkThickness * 0.62;
+                    ctx.beginPath();
+                    ctx.moveTo(leftBranchStart.x, leftBranchStart.y);
+                    ctx.quadraticCurveTo(leftBranchStart.x - 14, leftBranchStart.y - 12, leftEnd.x, leftEnd.y);
+                    ctx.stroke();
+
+                    // Cụm lá cành trái
+                    this._drawLeafCluster(ctx, leftEnd.x, leftEnd.y, 0.78 + stage * 0.08, leafDarkColor, leafMainColor, leafLightColor, -0.5 + this.wiltLerp * 0.6);
+                }
+
+                if (stage >= 3) {
+                    const rightBranchStart = { x: tipX * 0.42, y: tipY * 0.65 };
+                    const rightDroop = this.wiltLerp * 24;
+                    const rightEnd = {
+                        x: rightBranchStart.x + (32 + stage * 8) + Math.sin(this.time * 1.2 + 1) * 3,
+                        y: rightBranchStart.y - (24 + stage * 5) + rightDroop
+                    };
+
+                    ctx.lineWidth = trunkThickness * 0.58;
+                    ctx.beginPath();
+                    ctx.moveTo(rightBranchStart.x, rightBranchStart.y);
+                    ctx.quadraticCurveTo(rightBranchStart.x + 15, rightBranchStart.y - 14, rightEnd.x, rightEnd.y);
+                    ctx.stroke();
+
+                    // Cụm lá cành phải
+                    this._drawLeafCluster(ctx, rightEnd.x, rightEnd.y, 0.85 + stage * 0.08, leafDarkColor, leafMainColor, leafLightColor, 0.5 + this.wiltLerp * 0.6);
+                }
+
+                // Vẽ tán lá đỉnh ngọn chính
+                const crownScale = 0.75 + Math.min(0.65, gp * 0.02);
+                this._drawLeafCluster(ctx, tipX, tipY, crownScale, leafDarkColor, leafMainColor, leafLightColor, windSway + this.wiltLerp * 0.5);
+
+                // Vẽ hoa nở rộ khi cây tươi tốt (không héo) và đã tưới đủ 3 bình hôm nay hoặc đạt cấp 4
+                if (!state.isWilted && (state.wateredToday >= 3 || stage >= 4)) {
+                    const flowerBloom = state.wateredToday >= 3 ? 1 : 0.75;
+                    this._drawFlower(ctx, tipX - 14 * crownScale, tipY - 12 * crownScale, 7 * flowerBloom);
+                    this._drawFlower(ctx, tipX + 16 * crownScale, tipY - 4 * crownScale, 6 * flowerBloom);
+                    if (stage >= 3) {
+                        this._drawFlower(ctx, tipX + 2 * crownScale, tipY - 24 * crownScale, 8 * flowerBloom);
+                    }
+                }
+            }
+
+            /**
+             * Vẽ cụm tán lá Minimalist Vector nhiều lớp chồng lên nhau
+             */
+            _drawLeafCluster(ctx, x, y, scale, darkCol, mainCol, lightCol, angle) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                ctx.scale(scale, scale);
+
+                // Lá nền tối tạo chiều sâu
+                ctx.fillStyle = darkCol;
+                this._drawSingleLeafShape(ctx, -16, 4, 24, 15, -0.65);
+                this._drawSingleLeafShape(ctx, 16, 4, 24, 15, 0.65);
+
+                // Tán lá chính giữa
+                ctx.fillStyle = mainCol;
+                this._drawSingleLeafShape(ctx, 0, -10, 28, 18, 0);
+                this._drawSingleLeafShape(ctx, -12, -2, 22, 14, -0.4);
+                this._drawSingleLeafShape(ctx, 12, -2, 22, 14, 0.4);
+
+                // Điểm sáng trên tán lá
+                ctx.fillStyle = lightCol;
+                this._drawSingleLeafShape(ctx, -3, -12, 16, 10, -0.15);
+
+                ctx.restore();
+            }
+
+            _drawSingleLeafShape(ctx, offsetX, offsetY, rx, ry, rot) {
+                ctx.save();
+                ctx.translate(offsetX, offsetY);
+                ctx.rotate(rot);
+                ctx.beginPath();
+                ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            _drawFlower(ctx, x, y, radius) {
+                ctx.save();
+                ctx.translate(x, y);
+                const pulse = 1 + Math.sin(this.time * 2) * 0.06;
+                ctx.scale(pulse, pulse);
+
+                // 5 cánh hoa trắng kem
+                ctx.fillStyle = '#FFFDF9';
+                for (let i = 0; i < 5; i++) {
+                    const a = (i * Math.PI * 2) / 5;
+                    ctx.beginPath();
+                    ctx.arc(Math.cos(a) * radius * 0.65, Math.sin(a) * radius * 0.65, radius * 0.55, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                // Nhụy hoa vàng ấm
+                ctx.fillStyle = '#F2B84B';
+                ctx.beginPath();
+                ctx.arc(0, 0, radius * 0.45, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            _updateAndDrawWaterDrops(ctx, targetY) {
+                for (let i = this.waterDrops.length - 1; i >= 0; i--) {
+                    const drop = this.waterDrops[i];
+                    drop.y += drop.vy;
+                    drop.vy += 0.22; // Trọng lực
+
+                    if (drop.y >= targetY) {
+                        drop.alpha -= 0.12;
+                    }
+
+                    if (drop.alpha <= 0) {
+                        this.waterDrops.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.fillStyle = `rgba(56, 189, 248, ${drop.alpha})`;
+                    ctx.beginPath();
+                    ctx.moveTo(drop.x, drop.y - drop.radius * 1.4);
+                    ctx.quadraticCurveTo(drop.x + drop.radius, drop.y, drop.x, drop.y + drop.radius);
+                    ctx.quadraticCurveTo(drop.x - drop.radius, drop.y, drop.x, drop.y - drop.radius * 1.4);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            _updateAndDrawSparkles(ctx, w, h, state) {
+                // Chỉ sinh hạt ánh sáng khi cây tươi tốt
+                if (!state.isWilted && this.sparkles.length < 14 && Math.random() < 0.06) {
+                    this.sparkles.push({
+                        x: w * 0.5 + (Math.random() - 0.5) * 180,
+                        y: h * 0.65 - Math.random() * 140,
+                        vy: -0.3 - Math.random() * 0.4,
+                        vx: (Math.random() - 0.5) * 0.3,
+                        size: 1.8 + Math.random() * 2.2,
+                        life: 1.0
+                    });
+                }
+
+                for (let i = this.sparkles.length - 1; i >= 0; i--) {
+                    const sp = this.sparkles[i];
+                    sp.x += sp.vx;
+                    sp.y += sp.vy;
+                    sp.life -= 0.008;
+
+                    if (sp.life <= 0) {
+                        this.sparkles.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.fillStyle = `rgba(136, 176, 146, ${sp.life * 0.65})`;
+                    ctx.beginPath();
+                    ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            _roundRect(ctx, x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+            }
+
+            _lerpColor(hexA, hexB, t) {
+                const a = parseInt(hexA.slice(1), 16);
+                const b = parseInt(hexB.slice(1), 16);
+                const rA = (a >> 16) & 255, gA = (a >> 8) & 255, bA = a & 255;
+                const rB = (b >> 16) & 255, gB = (b >> 8) & 255, bB = b & 255;
+                const r = Math.round(rA + (rB - rA) * t);
+                const g = Math.round(gA + (gB - gA) * t);
+                const bl = Math.round(bA + (bB - bA) * t);
+                return `rgb(${r}, ${g}, ${bl})`;
+            }
+        }
+
+        // ----------------------------------------------------------------------------
+        // 5. BỘ ĐIỀU KHIỂN CHÍNH (APP CONTROLLER)
+        // ----------------------------------------------------------------------------
+        class FocusPlantApp {
+            constructor() {
+                this.state = StorageManager.load();
+                this.sound = new SoundEngine();
+                this.renderer = new PlantRenderer(document.getElementById('plantCanvas'));
+
+                // Trạng thái đồng hồ Pomodoro (không lưu chạy ngầm giữa các lần tắt tab để tránh nhảy giờ đột ngột)
+                this.currentMode = 'focus'; // 'focus' | 'shortBreak' | 'longBreak'
+                this.remainingSeconds = this.state.settings.focusDuration;
+                this.totalModeSeconds = this.state.settings.focusDuration;
+                this.isRunning = false;
+                this.timerInterval = null;
+                this.lastTickTimestamp = null;
+
+                // Kiểm tra qua ngày thực tế ngay khi khởi động
+                this.evaluateDailyTransition(true);
+
+                // Khởi tạo giao diện & sự kiện
+                this.bindEvents();
+                this.syncSoundSettingsUI();
+                this.updateUI();
+
+                // Kiểm tra định kỳ mỗi 30 giây phòng trường hợp người dùng mở tab xuyên qua 00:00 đêm
+                setInterval(() => this.evaluateDailyTransition(false), 30000);
+
+                // Bắt đầu vòng lặp vẽ 60fps
+                const loop = () => {
+                    this.renderer.render(this.state);
+                    requestAnimationFrame(loop);
+                };
+                requestAnimationFrame(loop);
+            }
+
+            /**
+             * Kiểm tra quy tắc ngày thực tế:
+             * - Nếu sang ngày mới: đánh giá ngày cũ đã tưới đủ 3 bình chưa.
+             * - Nếu thiếu (< 3 bình) hoặc bỏ lỡ >= 2 ngày -> cây héo (isWilted = true), reset streak.
+             */
+            evaluateDailyTransition(isInitialLoad) {
+                const today = DateUtils.getTodayKey();
+                const lastDate = this.state.lastActiveDate;
+                const diffDays = DateUtils.getDaysDifference(lastDate, today);
+
+                if (diffDays > 0) {
+                    const yesterdayWatered = this.state.wateredToday;
+
+                    if (diffDays === 1 && yesterdayWatered >= 3) {
+                        // Hôm qua chăm sóc đầy đủ -> Cây tiếp tục tươi tốt
+                        this.state.isWilted = false;
+                        if (!isInitialLoad) {
+                            this.showToast('Ngày mới bắt đầu! Cây của bạn vẫn rất xanh tươi.', 'success');
+                        }
+                    } else {
+                        // Hôm qua tưới dưới 3 bình hoặc đã bỏ lỡ nhiều ngày -> Cây bị héo
+                        this.state.isWilted = true;
+                        this.state.streak = 0;
+                        if (isInitialLoad) {
+                            setTimeout(() => {
+                                this.showToast('Cây đang bị héo do ngày trước chưa tưới đủ 3 bình nước. Hãy tưới đủ 3 bình hôm nay để hồi phục nhé!', 'warning');
+                            }, 600);
+                        } else {
+                            this.showToast('Sang ngày mới! Cây bị héo vì hôm qua chưa tưới đủ 3 bình nước.', 'warning');
+                        }
+                    }
+
+                    // Đặt lại bộ đếm tưới nước cho ngày mới
+                    this.state.wateredToday = 0;
+                    this.state.dailyGoalMetToday = false;
+                    this.state.lastActiveDate = today;
+                    StorageManager.save(this.state);
+                    this.updateUI();
+                }
+            }
+
+            /**
+             * Chuyển chế độ Pomodoro (Tập trung / Nghỉ ngắn / Nghỉ dài)
+             */
+            switchMode(mode) {
+                if (this.isRunning) {
+                    this.pauseTimer();
+                }
+                this.currentMode = mode;
+
+                if (mode === 'focus') {
+                    this.totalModeSeconds = this.state.settings.focusDuration;
+                } else if (mode === 'shortBreak') {
+                    this.totalModeSeconds = this.state.settings.shortBreakDuration;
+                } else {
+                    this.totalModeSeconds = this.state.settings.longBreakDuration;
+                }
+
+                this.remainingSeconds = this.totalModeSeconds;
+                this.sound.playClick();
+                this.updateUI();
+            }
+
+            toggleStartPause() {
+                // Kích hoạt âm thanh nền nếu người dùng đã chọn kênh trước đó
+                if (this.state.settings.ambientSound !== 'none' && this.sound.currentAmbient === 'none') {
+                    this.sound.setAmbient(this.state.settings.ambientSound);
+                }
+
+                if (this.isRunning) {
+                    this.pauseTimer();
+                } else {
+                    this.startTimer();
+                }
+            }
+
+            startTimer() {
+                if (this.isRunning) return;
+                this.sound.playClick();
+                this.isRunning = true;
+                this.lastTickTimestamp = Date.now();
+
+                this.timerInterval = setInterval(() => {
+                    const now = Date.now();
+                    const elapsed = Math.floor((now - this.lastTickTimestamp) / 1000);
+
+                    if (elapsed >= 1) {
+                        this.lastTickTimestamp += elapsed * 1000;
+                        this.remainingSeconds = Math.max(0, this.remainingSeconds - elapsed);
+
+                        if (this.state.settings.tickEnabled && this.remainingSeconds > 0) {
+                            this.sound.playTick();
+                        }
+
+                        this.updateTimerDisplay();
+
+                        if (this.remainingSeconds <= 0) {
+                            this.handleTimerComplete();
+                        }
+                    }
+                }, 250);
+
+                this.updateUI();
+            }
+
+            pauseTimer() {
+                this.isRunning = false;
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+                this.sound.playClick();
+                this.updateUI();
+            }
+
+            resetTimer() {
+                this.pauseTimer();
+                this.remainingSeconds = this.totalModeSeconds;
+                this.updateUI();
+            }
+
+            /**
+             * Xử lý khi đồng hồ đếm về 00:00
+             */
+            handleTimerComplete() {
+                this.pauseTimer();
+                this.sound.playCompletionBell();
+
+                if (this.currentMode === 'focus') {
+                    // Hoàn thành 1 phiên tập trung -> Thưởng +1 bình nước
+                    this.state.waterInventory += 1;
+                    this.state.totalPomos += 1;
+                    StorageManager.save(this.state);
+
+                    this.showToast('Hoàn thành phiên tập trung! Bạn nhận được +1 bình nước tưới cây.', 'success');
+                } else {
+                    this.showToast('Hết giờ nghỉ ngơi! Sẵn sàng cho phiên tập trung tiếp theo nhé.', 'info');
+                }
+
+                // Đặt lại đồng hồ về thời lượng chuẩn của chế độ hiện tại
+                this.remainingSeconds = this.totalModeSeconds;
+                this.updateUI();
+            }
+
+            /**
+             * Hành động tưới nước cho cây
+             */
+            waterPlant() {
+                this.evaluateDailyTransition(false);
+
+                if (this.state.waterInventory <= 0) {
+                    this.showToast('Bạn đã hết bình nước! Hãy hoàn thành thêm phiên Pomodoro để nhận nước nhé.', 'warning');
+                    return;
+                }
+
+                // Tiêu tốn 1 bình nước
+                this.state.waterInventory -= 1;
+                this.state.wateredToday += 1;
+
+                // Phát hiệu ứng âm thanh & hình ảnh
+                this.sound.playWaterSound();
+                this.renderer.triggerWaterEffect();
+
+                // Tính điểm sinh trưởng & hồi phục héo
+                if (this.state.isWilted) {
+                    if (this.state.wateredToday >= 3) {
+                        // Đã tưới đủ 3 bình -> Hồi phục tươi xanh!
+                        this.state.isWilted = false;
+                        this.state.growthPoints += 2;
+                        this.showToast('Tuyệt vời! Cây đã uống đủ 3 bình nước và hồi phục tươi xanh trở lại!', 'success');
+                    } else {
+                        const needed = 3 - this.state.wateredToday;
+                        this.showToast(`Đã tưới nước! Cần thêm ${needed} bình nữa hôm nay để cây hết héo.`, 'info');
+                    }
+                } else {
+                    // Cây đang tươi tốt -> Tăng trưởng mạnh mẽ
+                    this.state.growthPoints += 2;
+                    if (this.state.wateredToday === 3) {
+                        this.showToast('Đạt mục tiêu 3/3 bình nước hôm nay! Cây đang nở hoa rực rỡ.', 'success');
+                    } else if (this.state.wateredToday > 3) {
+                        this.showToast('Cây được chăm sóc thêm nên lớn nhanh hơn (+2 điểm sinh trưởng)!', 'success');
+                    } else {
+                        this.showToast(`Đã tưới cây (${this.state.wateredToday}/3 bình hôm nay).`, 'info');
+                    }
+                }
+
+                // Cập nhật chuỗi ngày (Streak) khi đạt mốc 3 bình lần đầu trong ngày
+                if (this.state.wateredToday >= 3 && !this.state.dailyGoalMetToday) {
+                    this.state.dailyGoalMetToday = true;
+                    this.state.streak += 1;
+                }
+
+                StorageManager.save(this.state);
+                this.updateUI();
+            }
+
+            /**
+             * Cập nhật toàn bộ giao diện DOM theo state hiện tại
+             */
+            updateUI() {
+                // Ngày hiện tại
+                document.getElementById('currentDateLabel').textContent = DateUtils.formatDisplayDate();
+
+                // Chỉ số Header
+                document.getElementById('streakCount').textContent = this.state.streak;
+                document.getElementById('totalPomosCount').textContent = this.state.totalPomos;
+
+                // Nút chuyển chế độ Pomodoro
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    const isActive = btn.dataset.mode === this.currentMode;
+                    if (isActive) {
+                        btn.className = 'mode-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-sage shadow-xs';
+                    } else {
+                        btn.className = 'mode-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium text-charcoal/65 hover:text-charcoal transition-all';
+                    }
+                });
+
+                // Trạng thái nút Bắt đầu / Tạm dừng
+                const startText = document.getElementById('startPauseText');
+                const playIcon = document.getElementById('playIcon');
+                const pauseIcon = document.getElementById('pauseIcon');
+                const statusBadge = document.getElementById('timerStatusBadge');
+                const rewardHint = document.getElementById('timerRewardHint');
+
+                if (this.isRunning) {
+                    startText.textContent = 'Tạm dừng';
+                    playIcon.classList.add('hidden');
+                    pauseIcon.classList.remove('hidden');
+                    statusBadge.textContent = this.currentMode === 'focus' ? 'Đang tập trung...' : 'Đang nghỉ ngơi...';
+                    statusBadge.className = 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-sage text-white mb-2';
+                } else {
+                    startText.textContent = 'Bắt đầu';
+                    playIcon.classList.remove('hidden');
+                    pauseIcon.classList.add('hidden');
+                    statusBadge.textContent = this.currentMode === 'focus' ? 'Sẵn sàng tập trung' : 'Thời gian thư giãn';
+                    statusBadge.className = 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-sage-light text-sage-dark mb-2';
+                }
+
+                rewardHint.style.visibility = this.currentMode === 'focus' ? 'visible' : 'hidden';
+
+                this.updateTimerDisplay();
+
+                // Cập nhật thông tin cây & tưới nước
+                const stageInfo = PlantRenderer.getStageInfo(this.state.growthPoints);
+                document.getElementById('plantStageBadge').textContent = `Cấp ${stageInfo.level} • ${stageInfo.name}`;
+                document.getElementById('plantTitle').textContent = stageInfo.title;
+                document.getElementById('growthPointsLabel').textContent = this.state.growthPoints;
+
+                const healthBadge = document.getElementById('plantHealthBadge');
+                const plantSubtitle = document.getElementById('plantSubtitle');
+
+                if (this.state.isWilted) {
+                    healthBadge.textContent = 'Đang bị héo';
+                    healthBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+                    plantSubtitle.textContent = `Cây đang thiếu nước! Tưới đủ ${Math.max(0, 3 - this.state.wateredToday)} bình nữa hôm nay để hồi phục.`;
+                } else if (this.state.wateredToday >= 3) {
+                    healthBadge.textContent = 'Tươi tốt rực rỡ';
+                    healthBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+                    plantSubtitle.textContent = 'Hôm nay cây đã uống đủ nước và đang nở hoa rất đẹp!';
+                } else {
+                    healthBadge.textContent = 'Khỏe mạnh';
+                    healthBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700';
+                    plantSubtitle.textContent = `Cần tưới thêm ${3 - this.state.wateredToday} bình nữa hôm nay để duy trì sự tươi tốt.`;
+                }
+
+                // Thanh 3 vạch nước trong ngày
+                document.getElementById('wateredTodayText').textContent = this.state.wateredToday;
+                const slots = document.getElementById('dailyWaterSlots').children;
+                for (let i = 0; i < 3; i++) {
+                    if (i < this.state.wateredToday) {
+                        slots[i].className = 'h-2.5 rounded-full bg-sky-500 transition-colors duration-300';
+                    } else {
+                        slots[i].className = 'h-2.5 rounded-full bg-stone-200 transition-colors duration-300';
+                    }
+                }
+
+                // Kho bình nước & Nút tưới
+                const inv = this.state.waterInventory;
+                document.getElementById('waterInventoryCount').textContent = inv;
+                const waterBtn = document.getElementById('waterPlantBtn');
+                const waterBtnLabel = document.getElementById('waterBtnLabel');
+                const tapHint = document.getElementById('canvasTapHint');
+
+                if (inv > 0) {
+                    waterBtn.disabled = false;
+                    waterBtnLabel.textContent = `Tưới cây (-1 bình)`;
+                    waterBtn.classList.add('animate-soft-pulse');
+                    tapHint.classList.remove('hidden');
+                } else {
+                    waterBtn.disabled = true;
+                    waterBtnLabel.textContent = 'Cần hoàn thành Pomodoro';
+                    waterBtn.classList.remove('animate-soft-pulse');
+                    tapHint.classList.add('hidden');
+                }
+            }
+
+            updateTimerDisplay() {
+                const mins = Math.floor(this.remainingSeconds / 60);
+                const secs = this.remainingSeconds % 60;
+                const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+                document.getElementById('timerDisplay').textContent = formatted;
+                document.title = `${formatted} — Focus Plant`;
+
+                // Cập nhật vòng tròn SVG (chu vi r=96 -> 2 * PI * 96 ≈ 603.18)
+                const circumference = 603.18;
+                const ratio = this.totalModeSeconds > 0 ? (this.remainingSeconds / this.totalModeSeconds) : 0;
+                const offset = circumference * (1 - ratio);
+                const circle = document.getElementById('timerProgressCircle');
+                circle.style.strokeDashoffset = offset;
+                circle.style.stroke = this.currentMode === 'focus' ? '#5E8C6A' : '#8D6E63';
+            }
+
+            syncSoundSettingsUI() {
+                const activeSound = this.state.settings.ambientSound;
+                document.querySelectorAll('.sound-btn').forEach(btn => {
+                    if (btn.dataset.sound === activeSound) {
+                        btn.className = 'sound-btn p-2.5 rounded-2xl border border-sage bg-sage-light/60 text-sage-dark text-xs font-semibold flex flex-col items-center gap-1.5 transition';
+                    } else {
+                        btn.className = 'sound-btn p-2.5 rounded-2xl border border-stone-200/80 bg-cream/60 hover:bg-cream text-charcoal/75 text-xs font-medium flex flex-col items-center gap-1.5 transition';
+                    }
+                });
+
+                const tickIndicator = document.getElementById('tickIndicator');
+                const tickBtn = document.getElementById('tickToggleBtn');
+                if (this.state.settings.tickEnabled) {
+                    tickIndicator.className = 'w-2 h-2 rounded-full bg-sage';
+                    tickBtn.classList.add('border-sage', 'text-sage-dark');
+                } else {
+                    tickIndicator.className = 'w-2 h-2 rounded-full bg-stone-300';
+                    tickBtn.classList.remove('border-sage', 'text-sage-dark');
+                }
+
+                const volPercent = Math.round(this.state.settings.volume * 100);
+                document.getElementById('volumeSlider').value = volPercent;
+                document.getElementById('volumeValueLabel').textContent = `${volPercent}%`;
+                this.sound.setVolume(this.state.settings.volume);
+            }
+
+            showToast(message, type = 'info') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+
+                let borderCol = 'border-stone-200';
+                let iconHtml = '';
+                if (type === 'success') {
+                    borderCol = 'border-sage';
+                    iconHtml = '<span class="w-2.5 h-2.5 rounded-full bg-sage shrink-0"></span>';
+                } else if (type === 'warning') {
+                    borderCol = 'border-amber-400';
+                    iconHtml = '<span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>';
+                } else {
+                    borderCol = 'border-sky-300';
+                    iconHtml = '<span class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span>';
+                }
+
+                toast.className = `toast-enter pointer-events-auto bg-white/95 backdrop-blur-md border-l-4 ${borderCol} shadow-lg rounded-2xl px-4 py-3 text-xs sm:text-sm text-charcoal flex items-center gap-3`;
+                toast.innerHTML = `${iconHtml}<span>${message}</span>`;
+
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(8px)';
+                    toast.style.transition = 'all 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }, 4200);
+            }
+
+            bindEvents() {
+                // Chuyển chế độ Pomodoro
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.addEventListener('click', () => this.switchMode(btn.dataset.mode));
+                });
+
+                // Bắt đầu / Tạm dừng & Đặt lại
+                document.getElementById('startPauseBtn').addEventListener('click', () => this.toggleStartPause());
+                document.getElementById('resetTimerBtn').addEventListener('click', () => this.resetTimer());
+
+                // Tưới cây qua nút bấm hoặc chạm vào Canvas
+                document.getElementById('waterPlantBtn').addEventListener('click', () => this.waterPlant());
+                document.getElementById('canvasContainer').addEventListener('click', () => this.waterPlant());
+
+                // Chọn kênh âm thanh nền
+                document.querySelectorAll('.sound-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const soundType = btn.dataset.sound;
+                        this.state.settings.ambientSound = soundType;
+                        this.sound.setAmbient(soundType);
+                        StorageManager.save(this.state);
+                        this.syncSoundSettingsUI();
+                    });
+                });
+
+                // Bật/Tắt tích tắc
+                document.getElementById('tickToggleBtn').addEventListener('click', () => {
+                    this.state.settings.tickEnabled = !this.state.settings.tickEnabled;
+                    if (this.state.settings.tickEnabled) this.sound.playTick();
+                    StorageManager.save(this.state);
+                    this.syncSoundSettingsUI();
+                });
+
+                // Thanh trượt âm lượng
+                document.getElementById('volumeSlider').addEventListener('input', (e) => {
+                    const val = Number(e.target.value) / 100;
+                    this.state.settings.volume = val;
+                    this.sound.setVolume(val);
+                    document.getElementById('volumeValueLabel').textContent = `${e.target.value}%`;
+                    StorageManager.save(this.state);
+                });
+
+                // Modal Cài đặt thời gian
+                const modal = document.getElementById('settingsModal');
+                const openModal = () => {
+                    document.getElementById('focusMinutesInput').value = Math.max(1, Math.round(this.state.settings.focusDuration / 60));
+                    document.getElementById('shortBreakMinutesInput').value = Math.max(1, Math.round(this.state.settings.shortBreakDuration / 60));
+                    document.getElementById('longBreakMinutesInput').value = Math.max(1, Math.round(this.state.settings.longBreakDuration / 60));
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                };
+                const closeModal = () => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                };
+
+                document.getElementById('openSettingsBtn').addEventListener('click', openModal);
+                document.getElementById('closeSettingsBtn').addEventListener('click', closeModal);
+                document.getElementById('cancelSettingsBtn').addEventListener('click', closeModal);
+
+                document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+                    const fMin = Math.max(1, Math.min(180, Number(document.getElementById('focusMinutesInput').value) || 25));
+                    const sMin = Math.max(1, Math.min(60, Number(document.getElementById('shortBreakMinutesInput').value) || 5));
+                    const lMin = Math.max(1, Math.min(60, Number(document.getElementById('longBreakMinutesInput').value) || 15));
+
+                    this.state.settings.focusDuration = fMin * 60;
+                    this.state.settings.shortBreakDuration = sMin * 60;
+                    this.state.settings.longBreakDuration = lMin * 60;
+                    StorageManager.save(this.state);
+
+                    this.switchMode(this.currentMode);
+                    closeModal();
+                    this.showToast('Đã lưu cài đặt thời gian Pomodoro.', 'success');
+                });
+
+                // Chế độ thử nghiệm nhanh 10 giây
+                document.getElementById('quickTest10sBtn').addEventListener('click', () => {
+                    this.pauseTimer();
+                    this.currentMode = 'focus';
+                    this.totalModeSeconds = 10;
+                    this.remainingSeconds = 10;
+                    closeModal();
+                    this.updateUI();
+                    this.showToast('Đã đặt phiên tập trung thử nghiệm 10 giây!', 'info');
+                });
+            }
+        }
+
+        // Khởi chạy ứng dụng sau khi tải xong DOM
+        window.addEventListener('DOMContentLoaded', () => {
+            window.app = new FocusPlantApp();
+        });
+    </script>
+</body>
+</html>
