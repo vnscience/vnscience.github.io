@@ -128,11 +128,12 @@
                             <i data-lucide="file-json" class="w-4 h-4 text-blue-600 shrink-0"></i>
                             <span>Sao lưu JSON</span>
                         </button>
-                        <div class="my-1 border-t border-slate-100"></div>
-                        <button onclick="restoreSampleData()" class="w-full px-4 py-3 text-left text-sm text-slate-700 hover:bg-slate-50 active:bg-slate-100 flex items-center gap-3">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4 text-amber-500 shrink-0"></i>
-                            <span>Khôi phục dữ liệu mẫu</span>
+                        <button onclick="triggerImportJSON()" class="w-full px-4 py-3 text-left text-sm text-slate-700 hover:bg-slate-50 active:bg-slate-100 flex items-center gap-3">
+                            <i data-lucide="upload" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                            <span>Nhập file JSON</span>
                         </button>
+                        <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)">
+                        <div class="my-1 border-t border-slate-100"></div>
                         <button onclick="confirmClearAll()" class="w-full px-4 py-3 text-left text-sm text-rose-600 hover:bg-rose-50 active:bg-rose-100 flex items-center gap-3">
                             <i data-lucide="trash-2" class="w-4 h-4 shrink-0"></i>
                             <span>Xóa toàn bộ dữ liệu</span>
@@ -418,16 +419,16 @@
                 <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
                     <i data-lucide="piggy-bank" class="w-8 h-8"></i>
                 </div>
-                <h3 class="text-base font-bold text-slate-900 mb-1">Chưa có khoản tiết kiệm nào phù hợp</h3>
+                <h3 class="text-base font-bold text-slate-900 mb-1">Chưa có khoản tiết kiệm nào</h3>
                 <p class="text-sm text-slate-500 max-w-md mx-auto mb-5">
-                    Hãy bắt đầu bằng cách thêm khoản tiết kiệm mới hoặc khôi phục bộ dữ liệu mẫu để trải nghiệm tính năng đánh giá thanh khoản.
+                    Hãy bắt đầu bằng cách thêm khoản tiết kiệm mới hoặc nhập dữ liệu từ file JSON đã sao lưu.
                 </p>
                 <div class="flex flex-wrap items-center justify-center gap-3">
                     <button onclick="openModal()" class="min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors">
                         + Thêm khoản mới
                     </button>
-                    <button onclick="restoreSampleData()" class="min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
-                        Tải dữ liệu mẫu
+                    <button onclick="triggerImportJSON()" class="min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                        Nhập từ file JSON
                     </button>
                 </div>
             </div>
@@ -557,7 +558,7 @@
                         <div>
                             <label class="flex items-center gap-2.5 cursor-pointer select-none min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors">
                                 <input type="checkbox" id="entryAutoRenew" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
-                                <span class="text-xs font-medium text-slate-700">Tự động tái tục gốc</span>
+                                <span class="text-xs font-medium text-slate-700">Tự động tái tục (gốc + lãi)</span>
                             </label>
                         </div>
                     </div>
@@ -615,83 +616,13 @@
 
     <script>
         // ==========================================
-        // 1. QUẢN LÝ TRẠNG THÁI & DỮ LIỆU MẪU
+        // 1. QUẢN LÝ TRẠNG THÁI
         // ==========================================
         const STORAGE_KEY = 'finsave_vn_savings_v1';
         let savingsList = [];
         let currentLiquidityFilter = 'all';
         let currentChartMode = 'bank'; // 'bank' | 'liquidity'
         let allocationChartInstance = null;
-
-        // Hàm tạo ngày tương đối so với hôm nay để dữ liệu mẫu luôn sát thực tế
-        function getRelativeDateStr(offsetDays) {
-            const d = new Date();
-            d.setDate(d.getDate() + offsetDays);
-            return d.toISOString().split('T')[0];
-        }
-
-        const SAMPLE_DATA = [
-            {
-                id: 'sv_1',
-                name: 'Quỹ dự phòng khẩn cấp',
-                amount: 45000000,
-                bank: 'Timo Digital Bank',
-                startDate: getRelativeDateStr(-15),
-                termMonths: 0,
-                customDays: 0,
-                rate: 3.5,
-                autoRenew: true,
-                createdAt: Date.now() - 500000
-            },
-            {
-                id: 'sv_2',
-                name: 'Tiết kiệm ngắn hạn du lịch',
-                amount: 30000000,
-                bank: 'Techcombank',
-                startDate: getRelativeDateStr(-25),
-                termMonths: 1,
-                customDays: 30,
-                rate: 3.8,
-                autoRenew: false,
-                createdAt: Date.now() - 400000
-            },
-            {
-                id: 'sv_3',
-                name: 'Tích lũy nâng cấp thiết bị',
-                amount: 60000000,
-                bank: 'MB Bank',
-                startDate: getRelativeDateStr(-40),
-                termMonths: 3,
-                customDays: 90,
-                rate: 4.3,
-                autoRenew: true,
-                createdAt: Date.now() - 300000
-            },
-            {
-                id: 'sv_4',
-                name: 'Quỹ mua nhà / Đầu tư',
-                amount: 150000000,
-                bank: 'Vietcombank',
-                startDate: getRelativeDateStr(-60),
-                termMonths: 6,
-                customDays: 180,
-                rate: 4.9,
-                autoRenew: true,
-                createdAt: Date.now() - 200000
-            },
-            {
-                id: 'sv_5',
-                name: 'Tích sản dài hạn 12 tháng',
-                amount: 200000000,
-                bank: 'VPBank',
-                startDate: getRelativeDateStr(-110),
-                termMonths: 12,
-                customDays: 365,
-                rate: 5.6,
-                autoRenew: true,
-                createdAt: Date.now() - 100000
-            }
-        ];
 
         // ==========================================
         // 2. HÀM TIỆN ÍCH & TÍNH TOÁN TÀI CHÍNH
@@ -780,6 +711,106 @@
         }
 
         // ==========================================
+        // TỰ ĐỘNG TÁI TỤC CỘNG DỒN LÃI VÀO GỐC KHI ĐÁO HẠN
+        // ==========================================
+        function rollOverSingleSaving(rawItem, upToDate = new Date()) {
+            const targetDate = new Date(upToDate);
+            targetDate.setHours(0, 0, 0, 0);
+
+            let current = { ...rawItem };
+            let rolledCount = 0;
+
+            // Chỉ tái tục các khoản có kỳ hạn
+            if (Number(current.termMonths) === 0 && Number(current.customDays) === 0) {
+                return { item: current, rolledCount: 0 };
+            }
+
+            while (true) {
+                const enriched = enrichSavingItem(current);
+                if (!enriched.maturityDate) break;
+
+                const matDate = new Date(enriched.maturityDate);
+                matDate.setHours(0, 0, 0, 0);
+
+                // Nếu ngày đáo hạn <= ngày mục tiêu (hết ngày đáo hạn) -> cộng dồn lãi vào gốc & mở kỳ mới
+                if (matDate <= targetDate) {
+                    const interestEarned = Math.round(enriched.expectedInterest);
+                    current.amount = Math.round(Number(current.amount) + interestEarned);
+                    current.startDate = matDate.toISOString().split('T')[0];
+                    rolledCount++;
+                } else {
+                    break;
+                }
+
+                // Chống vòng lặp vô hạn nếu dữ liệu ngày quá cũ
+                if (rolledCount >= 120) break;
+            }
+
+            return { item: current, rolledCount };
+        }
+
+        function processAutoRenewals(silent = false) {
+            let totalRolledPackages = 0;
+            let totalCycles = 0;
+
+            savingsList = savingsList.map(item => {
+                if (!item.autoRenew) return item;
+                const { item: updated, rolledCount } = rollOverSingleSaving(item);
+                if (rolledCount > 0) {
+                    totalRolledPackages++;
+                    totalCycles += rolledCount;
+                }
+                return updated;
+            });
+
+            if (totalCycles > 0) {
+                saveSavings();
+                if (!silent) {
+                    showToast(`Đã tự động tái tục ${totalRolledPackages} khoản (cộng dồn lãi vào gốc)`, 'success');
+                }
+            }
+            return totalCycles;
+        }
+
+        function confirmRollOver(id) {
+            const rawItem = savingsList.find(s => s.id === id);
+            if (!rawItem) return;
+
+            const enriched = enrichSavingItem(rawItem);
+            const interest = Math.round(enriched.expectedInterest);
+            const newPrincipal = Math.round(rawItem.amount + interest);
+            const nextStart = enriched.maturityDate
+                ? enriched.maturityDate.toISOString().split('T')[0]
+                : new Date().toISOString().split('T')[0];
+
+            openConfirmModal({
+                title: 'Xác nhận tái tục cộng dồn lãi?',
+                message: `Hết ngày đáo hạn khoản "${rawItem.name}": cộng dồn +${formatVND(interest)} tiền lãi vào gốc thành ${formatVND(newPrincipal)} và gửi tiếp từ ngày ${formatDateVN(nextStart)} theo kỳ hạn cũ?`,
+                btnText: 'Tái tục ngay',
+                isDanger: false,
+                onConfirm: () => {
+                    const idx = savingsList.findIndex(s => s.id === id);
+                    if (idx !== -1) {
+                        // Cộng dồn ít nhất 1 chu kỳ (hoặc nhiều chu kỳ nếu đã quá hạn lâu)
+                        const { item: rolledItem, rolledCount } = rollOverSingleSaving(savingsList[idx]);
+                        if (rolledCount > 0) {
+                            savingsList[idx] = rolledItem;
+                        } else {
+                            savingsList[idx] = {
+                                ...savingsList[idx],
+                                amount: newPrincipal,
+                                startDate: nextStart
+                            };
+                        }
+                        saveSavings();
+                        refreshApp();
+                        showToast(`Đã tái tục "${rawItem.name}" với gốc mới ${formatVND(savingsList[idx].amount)}`, 'success');
+                    }
+                }
+            });
+        }
+
+        // ==========================================
         // 3. LƯU TRỮ & ĐỒNG BỘ DỮ LIỆU
         // ==========================================
         function loadSavings() {
@@ -789,14 +820,14 @@
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed)) {
                         savingsList = parsed;
+                        processAutoRenewals(false);
                         return;
                     }
                 }
             } catch (e) {
                 console.error('Lỗi đọc localStorage:', e);
             }
-            savingsList = [...SAMPLE_DATA];
-            saveSavings();
+            savingsList = [];
         }
 
         function saveSavings() {
@@ -1160,6 +1191,11 @@
                         </td>
                         <td class="py-4 px-6 text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1">
+                                ${(!item.isDemand && item.daysRemaining <= 0) ? `
+                                <button onclick="confirmRollOver('${item.id}')" title="Xác nhận hết ngày: Cộng lãi vào gốc & gửi tiếp" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 inline-flex items-center gap-1 transition-colors">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                    <span>Tái tục</span>
+                                </button>` : ''}
                                 <button onclick="editSaving('${item.id}')" title="Chỉnh sửa" class="p-2 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors">
                                     <i data-lucide="pencil" class="w-4 h-4"></i>
                                 </button>
@@ -1205,7 +1241,13 @@
                                 <div class="text-[11px] text-slate-500">Đáo hạn: <strong class="text-slate-700">${formatDateVN(item.maturityDate)}</strong></div>
                                 <div class="mt-1">${countdownHTML}</div>
                             </div>
-                            <div class="flex items-center gap-2 shrink-0">
+                            <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                                ${(!item.isDemand && item.daysRemaining <= 0) ? `
+                                <button onclick="confirmRollOver('${item.id}')" aria-label="Tái tục cộng dồn lãi khoản ${escapeHTML(item.name)}"
+                                    class="min-w-[44px] min-h-[44px] px-3 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 hover:bg-amber-100 active:bg-amber-200 inline-flex items-center justify-center gap-1 transition-colors">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                    <span>Tái tục</span>
+                                </button>` : ''}
                                 <button onclick="editSaving('${item.id}')" aria-label="Chỉnh sửa khoản ${escapeHTML(item.name)}"
                                     class="min-w-[44px] min-h-[44px] px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 active:bg-slate-300 inline-flex items-center justify-center gap-1 transition-colors">
                                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
@@ -1360,6 +1402,7 @@
             }
 
             saveSavings();
+            processAutoRenewals(false);
             closeModal();
             refreshApp();
         }
@@ -1481,12 +1524,110 @@
             URL.revokeObjectURL(url);
         }
 
-        function restoreSampleData() {
+        function triggerImportJSON() {
             document.getElementById('dataDropdown').classList.add('hidden');
-            savingsList = [...SAMPLE_DATA];
-            saveSavings();
-            refreshApp();
-            showToast('Đã khôi phục 5 khoản tiết kiệm mẫu', 'success');
+            const input = document.getElementById('importJsonInput');
+            input.value = '';
+            input.click();
+        }
+
+        function normalizeImportedRecord(raw, idx) {
+            if (!raw || typeof raw !== 'object') return null;
+
+            const name = String(raw.name || raw.title || raw.tenKhoan || '').trim();
+            const bank = String(raw.bank || raw.institution || raw.noiGui || 'Khác').trim();
+            const amount = Number(String(raw.amount ?? raw.principal ?? raw.soTien ?? 0).replace(/[^\d.-]/g, ''));
+            const rate = Number(raw.rate ?? raw.interestRate ?? raw.laiSuat ?? 0);
+
+            if (!name || isNaN(amount) || amount <= 0) return null;
+
+            // Chuẩn hóa ngày bắt đầu (YYYY-MM-DD)
+            let startDate = String(raw.startDate || raw.ngayGui || '').trim();
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
+                const parsedDate = startDate ? new Date(startDate) : new Date();
+                startDate = !isNaN(parsedDate.getTime())
+                    ? parsedDate.toISOString().split('T')[0]
+                    : new Date().toISOString().split('T')[0];
+            }
+
+            // Chuẩn hóa kỳ hạn
+            let termMonths = raw.termMonths ?? raw.term ?? raw.kyHan ?? 0;
+            let customDays = Number(raw.customDays ?? raw.soNgay ?? 0) || 0;
+            if (termMonths !== 'custom') {
+                termMonths = Number(termMonths);
+                if (isNaN(termMonths) || termMonths < 0) termMonths = 0;
+            }
+
+            return {
+                id: 'sv_imp_' + Date.now() + '_' + idx,
+                name,
+                amount: Math.round(amount),
+                bank: bank || 'Khác',
+                startDate,
+                termMonths,
+                customDays,
+                rate: isNaN(rate) || rate < 0 ? 0 : rate,
+                autoRenew: Boolean(raw.autoRenew ?? raw.taiTuc ?? false),
+                createdAt: Number(raw.createdAt) || (Date.now() + idx)
+            };
+        }
+
+        function handleImportJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    // Hỗ trợ cả mảng trực tiếp [...] hoặc object bọc { data: [...] } / { savings: [...] }
+                    const rawArray = Array.isArray(parsed)
+                        ? parsed
+                        : (Array.isArray(parsed.data) ? parsed.data : (Array.isArray(parsed.savings) ? parsed.savings : null));
+
+                    if (!rawArray) {
+                        showToast('Định dạng file JSON không hợp lệ (cần danh sách khoản gửi)', 'error');
+                        return;
+                    }
+
+                    const validItems = rawArray
+                        .map((item, idx) => normalizeImportedRecord(item, idx))
+                        .filter(Boolean);
+
+                    if (validItems.length === 0) {
+                        showToast('Không tìm thấy khoản tiết kiệm hợp lệ nào trong file', 'error');
+                        return;
+                    }
+
+                    const applyImport = (replaceAll) => {
+                        if (replaceAll) {
+                            savingsList = validItems;
+                        } else {
+                            savingsList = [...validItems, ...savingsList];
+                        }
+                        processAutoRenewals(true);
+                        saveSavings();
+                        refreshApp();
+                        showToast(`Đã nhập thành công ${validItems.length} khoản tiết kiệm`, 'success');
+                    };
+
+                    if (savingsList.length === 0) {
+                        applyImport(true);
+                    } else {
+                        openConfirmModal({
+                            title: `Nhập ${validItems.length} khoản từ JSON`,
+                            message: `Bạn muốn GỘP THÊM ${validItems.length} khoản mới vào danh sách hiện tại (${savingsList.length} khoản), hay thay thế toàn bộ? (Chọn "Gộp vào danh sách" để giữ dữ liệu cũ)`,
+                            btnText: 'Gộp vào danh sách',
+                            isDanger: false,
+                            onConfirm: () => applyImport(false)
+                        });
+                    }
+                } catch (err) {
+                    console.error('Lỗi đọc file JSON:', err);
+                    showToast('File JSON bị lỗi cú pháp, không thể đọc dữ liệu', 'error');
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
         }
 
         function confirmClearAll() {
